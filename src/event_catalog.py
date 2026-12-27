@@ -43,14 +43,18 @@ def result(summary,official=False,conflict=False):
     if flag in (1,2,3) and summary.get('available') is not False:return {1:'finished',2:'dnf',3:'dq'}[flag],'telemetry'
     return 'unknown','observed' if rank(summary.get('finish_place')) or rank(summary.get('finish_class_place')) else 'unknown'
 
-def build(folder):
+def _slim_facets(slim):
+    value=dict(slim['facets'])
+    value.update(has_telemetry=False,has_review=False,stable_file=None,stability_s=None,storage_mode='slim')
+    return value
+
+
+def build(folder,*,best_summary=None):
     from session_retention import retained
     slim=retained(folder)
-    if slim:
-        value=dict(slim['facets'])
-        value.update(has_telemetry=False,has_review=False,stable_file=None,stability_s=None,storage_mode='slim')
-        return value
-    meta=read_json(folder/'session.json',{});best=read_json(folder/'fastest_lap_summary.json',{});s=read_json(folder/'race_summary.json',{})
+    if slim:return _slim_facets(slim)
+    meta=read_json(folder/'session.json',{});s=read_json(folder/'race_summary.json',{})
+    best=read_json(folder/'fastest_lap_summary.json',{}) if best_summary is None else best_summary
     meta=meta if isinstance(meta,dict) else {};best=best if isinstance(best,dict) else {};s=s if isinstance(s,dict) else {}
     a=analysis(folder/'session_analysis.json');lap=best.get('lap') or {};lap=lap if isinstance(lap,dict) else {};candidates=best.get('candidates')
     valid=sum(v.get('eligible') is True and v.get('validity')=='verified' for v in candidates if isinstance(v,dict)) if isinstance(candidates,list) else None
@@ -83,10 +87,11 @@ def build(folder):
     value['stability_s']=number(stability.get('std')) if (number(stability.get('count')) or 0)>=3 else None
     return value
 
-def snapshot(root,*,_folders=None):
+def snapshot(root,*,_folders=None,_retained=None):
     root=Path(root).resolve()
     from session_groups import folders
-    sessions=folders(root) if _folders is None else _folders
+    slim_records={} if _retained is None else _retained
+    sessions=folders(root,slim_records=slim_records) if _folders is None else _folders
     with _lock:
         path=root/'EventCatalog/index.json';old=read_json(path,{})
         previous=old.get('entries',{}) if isinstance(old,dict) and old.get('version')==VERSION else {};previous=previous if isinstance(previous,dict) else {};current={};locations={}
@@ -94,9 +99,21 @@ def snapshot(root,*,_folders=None):
             folder=Path(folder)
             if category not in ('Logs','ImportedLogs','RecoveredLogs','DemoLogs') or not folder.is_absolute() or not folder.is_relative_to(root):continue
             key=str(folder.relative_to(root));locations[key]=folder;signature=[]
-            from session_retention import metadata_file
+            slim=slim_records.get(str(folder))
+            if slim is None and _folders is not None and _retained is None:
+                from session_retention import retained
+                slim=retained(folder)
+            if slim:
+                # All slim facets are defined by this journal. Read it once,
+                # without resolving each original path or stat-ing retired CSVs.
+                try:facets=_slim_facets(slim)
+                except (TypeError,ValueError,KeyError):
+                    facets=dict(quality='unknown',trust='unknown',source=category)
+                current[key]=dict(signature=['slim'],facets=facets)
+                continue
             for name in (*FILES,'inputs.csv','review.html','圈速单.png','比赛日志.png'):
-                try:s=metadata_file(folder,name).stat();signature.append([name,s.st_size,s.st_mtime_ns])
+                try:
+                    s=(folder/name).stat();signature.append([name,s.st_size,s.st_mtime_ns])
                 except OSError:pass
             cached=previous.get(key,{})
             if isinstance(cached,dict) and cached.get('signature')==signature and isinstance(cached.get('facets'),dict):current[key]=cached
@@ -163,14 +180,17 @@ def normalize(entry):
     return f
 
 def attach(root,entries):
+    root=Path(root).resolve()
     cache=snapshot(root);out=[]
     notes=read_json(Path(root)/'library_notes.json',{})
     for e in entries:
-        folder=Path(e.get('folder') or e.get('linked_folder') or (Path(root)/'OfficialResults/events'/e['id'] if e.get('id') else '')).resolve();f=cache.get(str(folder),{})
+        folder=Path(e.get('folder') or e.get('linked_folder') or (root/'OfficialResults/events'/e['id'] if e.get('id') else ''))
+        if str(folder) not in cache:folder=folder.resolve()
+        f=cache.get(str(folder),{})
         item=e.copy();item['_facets']=f
         if 'source_xml' in e:item['folder']=str(folder)
         try:
-            relative=folder.relative_to(Path(root).resolve());note=notes.get(str(relative),notes.get(relative.as_posix(),{}))
+            relative=folder.relative_to(root);note=notes.get(str(relative),notes.get(relative.as_posix(),{}))
         except ValueError:note={}
         item.update(favorite=bool(note.get('favorite')),tags=note.get('tags',[]),traffic=bool(note.get('traffic')),note=str(note.get('text','')))
         out.append(item)

@@ -335,7 +335,10 @@ class SessionList(tk.Frame):
             for key,x,fixed in self.positions():
                 width=self.actual[key]
                 if fixed:self.header.create_rectangle(x,0,x+width,35*s,fill=T.FIELD,outline='')
-                title=self.labels[key]+((' ▾' if self.sort_state[1] else ' ▴') if self.sort_state and self.sort_state[0]==key else '')
+                indicator=(' ▾' if self.sort_state[1] else ' ▴') if self.sort_state and self.sort_state[0]==key else ''
+                title=self.labels[key]+indicator
+                short={'Session':'Type','Class result':'Pos.','Participation':'Mode'}.get(self.labels[key])
+                if short and self.bold.measure(title)>width-24*s:title=short+indicator
                 self.header.create_text(x+12*s,18*s,text=self.fit(title,max(0,width-24*s),self.bold),anchor='w',fill=T.ACCENT if self.sort_state and self.sort_state[0]==key else T.MUTED,font=self.bold)
                 self.header.create_line(x+width,10*s,x+width,26*s,fill=T.EDGE)
             self.header.create_line(0,35*s,w,35*s,fill=T.EDGE)
@@ -355,6 +358,8 @@ class SessionList(tk.Frame):
                     font=self.small if key in ('date','lap') else self.font
                     fg=T.ACCENT if key=='lap' and iid in self.chosen else (T.MUTED if key=='date' else T.FG)
                     text=self.fit(value,max(0,width-24*s),font)
+                    if key=='type' and text!=value and value in ('Qualifying','Qualify','Practice'):
+                        text=self.fit('Prac.' if value=='Practice' else 'Qual.',max(0,width-24*s),font)
                     c.create_text(x+12*s,y+self.rowheight/2+self.arrival,text=text,anchor='w',font=font,fill=fg)
                     if key=='lap' and iid in getattr(self,'marked',()):
                         # A personal best carries a small tag after its time when the column has room.

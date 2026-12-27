@@ -23,7 +23,7 @@ def write_text(path,value):
 
 
 @serialized
-def generate(folder,car_directory=None,renderer=None,force=False):
+def generate(folder,car_directory=None,renderer=None,force=False,*,output=None):
     folder=Path(folder).resolve()
     from session_retention import report_guard
     report_guard(folder)
@@ -66,11 +66,16 @@ def generate(folder,car_directory=None,renderer=None,force=False):
     if art:fingerprint['car']=dict(signature=signature(art[0]),bounds=art[1],path=str(art[0]),selection=1)
     # JSON turns tuples into lists; keep the same canonical representation.
     fingerprint=json.loads(json.dumps(fingerprint))
+    source=folder
+    if output is not None:folder=Path(output).resolve()
     receipt=read_json(folder/'race_images.json',{})
     if not force and receipt.get('fingerprint')==fingerprint and receipt.get('files') and all(
             Path(name).name==name and (folder/name).is_file() and signature(folder/name)==stamp
             for name,stamp in receipt['files'].items()):return receipt
-    model=build_model(folder)
+    if output is not None and meta.get('simulator_id')=='ac_evo':
+        from evo_laps import model as evo_model
+        model=evo_model(source,transient=True)
+    else:model=build_model(source)
     if model['summary'].get('position_display_version')!=1:
         model['events']=[e for e in model['events'] if e['event']!='class_position']
     files={}

@@ -28,7 +28,9 @@ def detail_key(entry):
 
 def read_records(root):
     import control_records as source
-    return source.attach(root,source.entries(root))
+    from session_groups import shared_discovery
+    with shared_discovery():
+        return source.attach(root,source.entries(root))
 
 
 def read_detail(entry):
@@ -40,7 +42,7 @@ class BestPage(RecordPage):
     def __init__(self,app):
         body=app.card('',compact=True);super().__init__(app,'best',body)
         self.identity=lambda e:(str(e['folder']),e['lap']['number'],e['identity'])
-        self.entries=[];self.recent_bests=set();self.state=dict(data=None,error=None,loading=False,vehicle=None);self.fixed={}
+        self.preview=False;self.entries=[];self.recent_bests=set();self.state=dict(data=None,error=None,loading=False,vehicle=None);self.fixed={}
         self.evo=getattr(app,'simulator','lmu')=='ac_evo'
         row=app.row(body);self.search(row,command=self.populate_best)
         self.button(row,'filters','筛选条件',self.toggle_filters)
@@ -75,7 +77,7 @@ class BestPage(RecordPage):
             navigation.pack_configure(before=self.header);actions.pack_configure(before=self.header)
             self.message_hint.pack_forget();self.badge.pack_forget()
         self.exporter=getattr(app,'best_curve_export',None) or CurveExport(app);app.best_curve_export=self.exporter
-        ready=lambda:self.selected is not None
+        ready=lambda:self.selected is not None and not self.preview
         self.button(actions,'curve','打开完整圈曲线',self.curve,lambda:ready() and not self.exporter.busy,True)
         evo=getattr(app,'simulator','lmu')=='ac_evo'
         from simulator_profiles import capabilities
@@ -119,7 +121,16 @@ class BestPage(RecordPage):
         readers=getattr(app,'record_detail_loaders',{});app.record_detail_loaders=readers
         readers.setdefault('best',DetailLoader(app,detail_key)).attach(self,read_detail)
         self.render=self.render_selection;self.refresh_rows=self.populate_best;self.primary=self.curve
-        self.exporter.attach(self);self.finish(partial(read_records,app.data_path))
+        import library_preview
+        self.exporter.attach(self)
+        self.finish(partial(library_preview.refresh,app.data_path,'best',partial(read_records,app.data_path)))
+        if self.loader.running and not self.populated:
+            cached=library_preview.load(app.data_path,'best')
+            if cached:
+                self.preview=True
+                self.entries=cached
+                self.modes.update_options(cached)
+                self.populate_best()
 
     def hint(self,parent,text,size=9,color=None,bold=False):
         label=self.app.label(parent,text,size,color,bold);label.pack(fill='x',pady=4)
@@ -130,6 +141,7 @@ class BestPage(RecordPage):
         self.view_layout.empty()
 
     def accept(self,values):
+        self.preview=False
         from personal_records import select_records
         baseline,improved=record_improvements(select_records(values),getattr(self.app,'record_best_baseline',None));self.app.record_best_baseline=baseline
         self.recent_bests={self.identity(entry) for entry in improved}
@@ -143,13 +155,20 @@ class BestPage(RecordPage):
         from personal_records import select_records
         candidates=select_records([e for _,e in self.modes.pairs(self.entries,self.query.get())]);rows=[]
         for i,e in self.modes.pairs(candidates):
-            t=e['time_s'];rows.append((str(i),e,(display(e['track']),f'{int(t//60)}:{t%60:06.3f}',layout(e['track'],e['layout'],e['length_m']),e['vehicle_class'],tr(LABELS[mode(e)]),e['session'].get('vehicle',''))))
+            group=e['vehicle_class']
+            if self.evo:
+                from evo_record_presentation import known
+                if not known(group):group='—'
+            t=e['time_s'];rows.append((str(i),e,(display(e['track']),f'{int(t//60)}:{t%60:06.3f}',layout(e['track'],e['layout'],e['length_m']),group,tr(LABELS[mode(e)]),e['session'].get('vehicle',''))))
         self.populate(rows)
         self.view_layout.empty();self.view_layout.schedule()
         from event_filters import DEFAULTS
         active=sum(value!=DEFAULTS.get(key) for key,value in self.modes.state.items() if key not in ('query','sort'))
         self.buttons['filters'].configure(text=tr('筛选条件')+(f' · {active}' if active else ''),selected=bool(self.modes.winfo_manager()))
-        self.say('{count} 条个人赛道纪录',count=len(rows))
+        if self.preview:
+            self.app.status.set(tr('上次列表仅供浏览，更新完成后可操作'))
+            self.say('刷新失败 · 按 F5 重试' if getattr(self,'load_failed',False) else '上次列表 · 正在后台更新…')
+        else:self.say('{count} 条个人赛道纪录',count=len(rows))
 
     def toggle_filters(self):
         opened=not bool(self.modes.winfo_manager());self.context['filters_open']=opened
@@ -190,7 +209,9 @@ class BestPage(RecordPage):
         if self.evo:self.evo_facts.set()
         else:self.track_metrics.set();self.car_metrics.set()
         if e:
-            self.app.record_selected_folder=e['folder'];v=present(e,{})
+            if self.preview:self.message.set('')
+            else:self.app.record_selected_folder=e['folder']
+            v=present(e,{})
             participation=tr(LABELS[mode(e)])+(' · '+tr('人工确认') if e['session'].get('race_mode_manual') else '')
             context=v['context']+' · '+participation+' · '+v['session_type']
             if self.evo:
@@ -200,7 +221,7 @@ class BestPage(RecordPage):
             self.track_title.configure(text=v['track']);self.time_label.configure(text=v['time']);self.car_label.configure(text=v['car']);self.date_label.configure(text=context)
         else:
             self.track_title.configure(text=tr('尚无选择'));self.time_label.configure(text='—');self.car_label.configure(text='');self.date_label.configure(text='');self.message.set(tr('先选择一条纪录，再打开曲线或分析。'))
-        self.details.select(e);self.draw()
+        self.details.select(None if self.preview else e);self.draw()
 
     def detail_waiting(self):
         self.state.update(loading=True,error=None);self.message.set(tr('正在读取纪录详情…'));self.sync()
@@ -220,6 +241,7 @@ class BestPage(RecordPage):
         canvas=self.canvas;canvas.delete('all');w=max(100,canvas.winfo_width());left=52;right=w-18;data=self.state['data']
         if data is None:
             text='先选择一条纪录查看曲线' if self.selected is None else '详情读取失败，可在上方重试' if self.state['error'] is not None else '正在读取纪录详情…'
+            if self.preview and getattr(self,'load_failed',False):text='刷新失败 · 按 F5 重试'
             canvas.create_text(w/2,125,text=tr(text),fill=T.MUTED);return
         for i,(name,color) in enumerate(((tr('油门'),T.GREEN),(tr('刹车'),T.RED))):
             top=24+i*105;canvas.create_text(8,top,text=name,fill=color,anchor='w');canvas.create_line(left,top+75,right,top+75,fill=T.EDGE);points=[]
@@ -248,6 +270,8 @@ class BestPage(RecordPage):
         if self.exporter.path:self.saved_frame.pack(fill='x',pady=6,before=self.detail_heading)
 
     def curve(self):
+        if self.preview:
+            self.say('上次列表仅供浏览，更新完成后可操作');return
         if self.selected is None:self.say('先选择一条纪录，再打开曲线或分析。');return
         self.exporter.create(self,self.selected)
 
@@ -264,12 +288,12 @@ class BestPage(RecordPage):
         from control_training_goals import show
         show(self.app)
     def correct_mode(self):
-        if self.selected is None or self.loader.running:return
+        if self.preview or self.selected is None or self.loader.running:return
         from control_race_mode import show
         return show(self.app,self.selected,lambda:self.loader.read(True))
 
     def delete_source(self):
-        if self.selected is None or self.loader.running or self.exporter.busy:return
+        if self.preview or self.selected is None or self.loader.running or self.exporter.busy:return
         from control_delete import remove_source
         snapshot=self.selected.copy();snapshot['session']=dict(self.selected['session'])
         try:remove_source(self.app,snapshot,lambda:self.loader.read(True))
@@ -309,7 +333,7 @@ class BestPage(RecordPage):
             if self.message.get() and not self.message_hint.winfo_manager():self.message_hint.pack(fill='x',pady=4,before=self.navigation)
             elif not self.message.get():self.message_hint.pack_forget()
         for key,b in self.fixed.items():
-            if b.winfo_exists():b.configure(state='normal' if self.selected is not None and (key!='curve' or not self.exporter.busy) and (key!='mode' or not self.loader.running) else 'disabled')
+            if b.winfo_exists():b.configure(state='normal' if not self.preview and self.selected is not None and (key!='curve' or not self.exporter.busy) and (key!='mode' or not self.loader.running) else 'disabled')
 
     def translate(self):
         super().translate()

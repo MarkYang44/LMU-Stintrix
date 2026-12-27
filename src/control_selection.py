@@ -43,6 +43,9 @@ def facts(app):
     table=app.tree
     if table is None or not table.winfo_exists():return '',''
     ids=table.selection();total=len(table.get_children())
+    if getattr(table,'preview',False):
+        label=tr('刷新失败 · 按 F5 重试') if table.preview_failed else tr('上次列表 · 正在后台更新…')
+        return label,tr('已选 {selected} 场 / 列表 {total} 场').format(selected=len(ids),total=total)
     if not ids:return '',tr('列表 {total} 场 · 单击查看要点，双击或 Enter 打开复盘').format(total=total)
     if len(ids)>1:
         note=tr('选 2 场可对比两场最快圈') if len(ids)>2 else tr('可对比两场最快圈或圈 A / 圈 B')

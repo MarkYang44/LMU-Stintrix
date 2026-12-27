@@ -9,6 +9,7 @@ from telemetry_file import Path
 import statistics
 import threading
 from buffers import CompactRow
+from lap_selection import official_laps,official_match,rank,winner
 from array import array
 from analysis_spool import LapRows,DiskTable,median,project_rows
 
@@ -119,6 +120,8 @@ def extract_best(csv_path,on_candidate=None,include_flagged=False,retain_best=Tr
     length = statistics.median(known_lengths) if known_lengths else inferred_length
     if length<=100:
         return None,[], 'No usable track distance'
+    decisions=official_laps(Path(csv_path).parent)
+    starts=sorted(decisions)
     best = None
     candidates = []
     group = LapRows(Path(csv_path).parent)
@@ -153,6 +156,11 @@ def extract_best(csv_path,on_candidate=None,include_flagged=False,retain_best=Tr
                 maximum=max(maximum,distance)
                 if previous_distance is not None and distance<previous_distance-20:backwards=True
                 previous_distance=distance
+        official=official_match(decisions,starts,start) if timer and starts else None
+        if official is not None:
+            # Pending LMU scoring is an exclusion, even when input flags are clear.
+            invalidated=invalidated or official.get('valid') is not True
+            in_pits=in_pits or bool(official.get('in_pits'))
         largest=max(positive,default=0)
         cadence = median(positive) if positive else 0
         threshold = min(2.5,max(1.5,cadence*3))
@@ -169,6 +177,8 @@ def extract_best(csv_path,on_candidate=None,include_flagged=False,retain_best=Tr
             reason = 'insufficient or nonmonotonic samples'
         elif max(largest,next_row['session_time_s']-group[-1]['session_time_s'])>threshold:
             reason = 'telemetry gap'
+        elif official is not None and (official.get('partial',True) or official.get('missed_laps')):
+            reason = 'incomplete official lap'
         elif not include_flagged and invalidated:
             reason = 'invalidated lap'
         elif not include_flagged and in_pits:
@@ -200,7 +210,7 @@ def extract_best(csv_path,on_candidate=None,include_flagged=False,retain_best=Tr
             if _index is not None:_index['groups'].append({k:(dict(v) if k=='next_row' else v) for k,v in value.items() if k!='rows'}|indexed_info|{'_range':[first_row,ordinal]})
             if reason is None:
                 if on_candidate:on_candidate(value)
-                if retain_best and (best is None or duration<best['time_s']):best=value
+                if retain_best and (best is None or rank(value)<rank(best)):best=value
 
     previous_time=None
     from lap_scan_index import STEP
@@ -220,6 +230,16 @@ def extract_best(csv_path,on_candidate=None,include_flagged=False,retain_best=Tr
     if group:
         candidates.append(dict(number=int(group[0]['lap']),eligible=False,exclusion='end of lap missing'))
         if _index is not None:_index['candidates'].append(dict(candidates[-1]))
+    if retain_best and best is not None and sum(c['number']==best['number'] for c in candidates)>1:
+        # Repeated counters are rare. Seek only an unambiguous runner-up without
+        # keeping every lap's sample buffer alive in the normal streaming path.
+        target=winner(candidates,legacy=True)
+        best=None
+        if target is not None:
+            def select(lap):
+                nonlocal best
+                if lap['number']==target['number']:best=lap
+            extract_best(csv_path,select,include_flagged=include_flagged,retain_best=False)
     return best,candidates,None
 
 
@@ -546,24 +566,27 @@ def _export_laps(folder,numbers,metadata,selected,template=None):
 
 def export_fastest(folder, template, library=None):
     folder=Path(folder);metadata=finished_metadata(folder)
+    from lap_exports import signature,remember_fastest
+    source=signature(folder)
     from processing_context import current
     shared=current(folder)
     if shared is not None and shared.values.get('analysed'):
         best=shared.values.get('best');candidates=shared.values['candidates'];error=shared.values['error']
+        if best and sum(c['number']==best['number'] for c in candidates)>1:
+            best,candidates,error=extract_best(folder/'inputs.csv')
     else:best,candidates,error = extract_best(folder/'inputs.csv')
-    summary = dict(status='saved' if best else 'no_complete_lap',candidates=candidates,error=error)
+    from lap_cache_versions import REVISION
+    summary = dict(status='saved' if best else 'no_complete_lap',candidates=candidates,error=error,revision=REVISION)
     result = None
     if best:
         result=lap_record(folder,best,metadata,native=shared.values.get('native') if shared is not None else None);info=result['lap']
         name = f"Fastest_Lap_{info['number']}_{safe_name(metadata['vehicle'])}_{safe_name(metadata['track'])}.lap.json"
         write_json(folder/name,result)
         write_lap_csv(folder/'fastest_lap.csv',best,metadata,folder/'inputs.csv')
-        from lap_exports import signature
-        from storage import atomic_json
-        atomic_json(folder/'_fastest_source.json',dict(number=info['number'],signature=signature(folder)))
         (folder/'fastest_lap.svg').write_text(curve_svg(result),encoding='utf-8')
         summary.update(file=name,lap=info,session=result['session'],conditions=result['conditions'])
     write_json(folder/'fastest_lap_summary.json',summary)
+    remember_fastest(folder,summary,source=source)
     selection = library_laps(library,result) if library and result else ([result] if result else [])
     write_compare(folder/'fastest_lap.html',template,selection,summary['status'],local=True)
     return result,summary

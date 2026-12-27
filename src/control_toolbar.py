@@ -38,7 +38,7 @@ def install(app):
         from control_delete import remove
         from control_retention import slim,ready,open_directory
         from control_participation import edit as edit_mode,eligible
-        count=lambda:len(app.tree.selection()) if app.tree else 0
+        count=lambda:len(app.tree.selection()) if app.tree and not getattr(app.tree,'preview',False) else 0
         single=lambda:count()==1;any_selected=lambda:count()>0
         button=app.button(host,'更多操作 ▾',lambda:menu.toggle(),False,96,compact=True)
         from control_danger import Danger
@@ -153,6 +153,9 @@ def update(app):
         if browser is not None:browser.sync()
     for key,button in getattr(app,'review_actions',{}).items():
         if not button.winfo_exists():continue
+        if getattr(app.tree,'preview',False):
+            if button.cget('state')!='disabled':button.configure(state='disabled')
+            continue
         if key=='compare' and getattr(app,'simulator','lmu')=='ac_evo':
             from evo_control import update_compare
             update_compare(app,button);continue

@@ -18,7 +18,7 @@ See your inputs while driving. Compare braking, throttle application, and pace a
 ![macOS arm64](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-555555)
 [![MIT License](https://img.shields.io/badge/license-MIT-668B28)](LICENSE)
 
-**[Download Windows x64 · v0.4.11](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) · [Mac guide](docs/MACOS.md) · [Other releases](https://github.com/MarkYang44/LMU-Stintrix/releases)
+**[Download Windows x64 · v0.4.12](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-macos-arm64.dmg) · [Mac guide](docs/MACOS.md) · [Other releases](https://github.com/MarkYang44/LMU-Stintrix/releases)
 
 ## Overview
 
@@ -52,15 +52,17 @@ Real LMU windows captured from v0.4.11 at 100 % interface scale, using generated
 - The HUD's right-click menu groups display, extra panels, reference lap, panel size and records, marks the current choices and shows the F6–F11 hotkeys. Every preference, from that menu, F10 or a side panel, opens its section of **Settings**, which also offers sampling presets and, while the HUD runs, measured rates.
 - LMU reference laps: press F6 to see the live delta to the best recorded lap for the same car and track, or to a fixed lap; choose the source and lap kind under **Run & HUD → Reference lap**.
 - EVO adds a compact gear / RPM strip with game-reported shift and limiter hints, plus ABS / TC / ESC activity lamps and timeline marks. Toggle each in Run & HUD or the HUD menu; display choices do not interrupt recording. New native fields are saved with every captured sample, independently of the selected input channel.
-- LMU treats pending verdicts as invalid in reports. EVO saves its two native validity flags separately and favors an explicit valid signal when they disagree; unresolved or historical combined signals remain pending. Capture gaps and pit visits separately affect statistical eligibility.
+- LMU counts pending laps as invalid in reports and excludes them from fastest-lap selection. EVO keeps both game validity flags and favors an explicit valid signal when they disagree. Unresolved or older combined signals remain pending. Capture gaps and pit visits separately affect statistical eligibility.
 
 ### Keep sessions ready for review
 
 - Automatic qualifying / timed-session and race recording; practice recording is optional, including EVO free roam.
 - Lossless telemetry storage, CSV export, searchable sessions, and ZIP / 7z session packages.
+- **Session review** and **Track personal bests** show the last saved list while the library refreshes. Search, filter or select a row right away. Actions that use session files become available when the refresh finishes.
 - Background reports with per-step status and failed-task retry; EVO defers report generation and compression until capture stops.
 - Correct online / offline labels in batches without changing the recordings. Select a session in **Session review** and choose **More → Session folder** to find its files on disk.
-- To free up space, export a full backup before using **More → Slim session**. Preview the savings, then confirm to keep the lap sheet and race log PNGs plus the verified fastest valid lap, if available, at original precision. This permanently removes the other files in the session folder.
+- To free up space, check individual sessions or use the header checkbox to select the filtered list. Open **More → Slim session** to preview the savings. Sessions still recording or already slimmed are skipped.
+- Choose **Back up and slim** to save and verify a separate ZIP for each session. If verification fails, that session stays intact. Slimming keeps the lap sheet and race log PNGs, plus the fastest verified lap at full precision (JSON and CSV) when available. It permanently removes all other files in the session folder.
 
 ### Understand lap differences
 
@@ -93,17 +95,17 @@ Real LMU windows captured from v0.4.11 at 100 % interface scale, using generated
 
 ## Installation
 
-**Mac** · Download the [Apple Silicon DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) or [app ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.zip) and copy **LMU-Stintrix.app** to **Applications**. The app is ad-hoc signed and not notarized. See the [first-launch instructions](docs/MACOS.md).
+**Mac** · Download the [Apple Silicon DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-macos-arm64.dmg) or [app ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-macos-arm64.zip) and copy **LMU-Stintrix.app** to **Applications**. The app is ad-hoc signed and not notarized. See the [first-launch instructions](docs/MACOS.md).
 
 **Windows**
 
-1. [Download the Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip).
+1. [Download the Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-windows-x64.zip).
 2. Extract the entire archive into a writable folder.
 3. Run **`LMU-Stintrix.exe`**.
 
 Keep `_internal` beside the EXE. Move the whole folder together and preserve `data/` and your settings when updating.
 
-Neither download requires Python. Verify your file against [SHA256SUMS.txt](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/SHA256SUMS.txt).
+Neither download requires Python. Verify your file against [SHA256SUMS.txt](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/SHA256SUMS.txt).
 
 <details>
 <summary>Run from source</summary>

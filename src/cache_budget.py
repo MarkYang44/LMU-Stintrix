@@ -15,7 +15,11 @@ def limit(root):
 def hold(owner,path):
     key=str(Path(path).resolve())
     with LOCK:_pins[key]=_pins.get(key,0)+1
-    weakref.finalize(owner,release,key)
+    return weakref.finalize(owner,release,key)
+
+
+def pinned(path):
+    with LOCK:return bool(_pins.get(str(Path(path).resolve())))
 
 
 def release(key):

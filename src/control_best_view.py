@@ -7,6 +7,9 @@ class Layout:
     def __init__(self,page,info):
         self.page=page;self.info=info;self.job=None;self.closed=False
         self.binding=page.app.scroll.bind('<Configure>',lambda _:self.schedule(),add='+')
+        # The first idle task may run before the new page is mapped. Measure
+        # at map time too, so a cached list and its live replacement line up.
+        page.table.viewport.bind('<Map>',lambda _:self.schedule(),add='+')
         page.cleanups.append(self.dispose);self.schedule()
     def schedule(self):
         if self.closed:return

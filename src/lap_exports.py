@@ -54,3 +54,39 @@ def link_fastest(folder,number,target):
         finally:pending.unlink(missing_ok=True)
         return True
     except (OSError,ValueError,KeyError):return False
+
+
+def output_stamp(path,*,digest=True):
+    import hashlib
+    stat=path.stat()
+    info=[stat.st_size,stat.st_mtime_ns]
+    if digest:
+        with path.open('rb') as stream:info.append(hashlib.file_digest(stream,'sha256').hexdigest())
+    return info
+
+
+def fastest_outputs(folder,summary,*,digest=True):
+    names=['fastest_lap_summary.json']
+    if summary.get('status')=='saved':
+        name=summary['file']
+        if not isinstance(name,str) or Path(name).name!=name or not name.endswith('.json'):
+            raise ValueError('最快圈文件路径无效')
+        names.extend((name,'fastest_lap.csv'))
+    result={}
+    for name in names:
+        path=folder/name
+        if path.is_symlink() or path.is_junction():raise ValueError('最快圈文件路径无效')
+        result[name]=output_stamp(path,digest=digest)
+    return result
+
+
+def remember_fastest(folder,summary,*,source=None,output=None):
+    """Bind both representations and the decision to this source revision."""
+    from storage import atomic_json
+    output=Path(output or folder)
+    current=signature(folder)
+    if source is not None and source!=current:raise OSError('赛事数据已变化，请重新选择并重试')
+    receipt=dict(number=summary.get('lap',{}).get('number'),signature=current,
+                 outputs=fastest_outputs(output,summary))
+    atomic_json(output/'_fastest_source.json',receipt)
+    return receipt

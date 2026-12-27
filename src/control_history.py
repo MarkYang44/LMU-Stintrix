@@ -19,7 +19,9 @@ COLUMNS=(('date','时间 (UTC)',180),('track','赛道',155),('layout','布局 / 
 
 
 def read_history(root):
-    value=history(root,per_vehicle=True);return dict(value,entries=attach(root,value['entries']))
+    from session_groups import shared_discovery
+    with shared_discovery():
+        value=history(root,per_vehicle=True);return dict(value,entries=attach(root,value['entries']))
 
 
 def show(app):return HistoryPage(app)

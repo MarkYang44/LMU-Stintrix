@@ -37,7 +37,9 @@ def span(a,b,key,unit='',digits=1):
     return x if x==y else x+' → '+y
 
 def read_index(root):
-    value=index(root);return dict(value,entries=attach(root,value['entries']))
+    from session_groups import shared_discovery
+    with shared_discovery():
+        value=index(root);return dict(value,entries=attach(root,value['entries']))
 
 def read_detail(entry):return detail(entry)
 

@@ -1,21 +1,51 @@
 """Hide source fragments only while a complete, provenance-linked merge exists."""
+from contextlib import contextmanager
+from contextvars import ContextVar
 from telemetry_file import Path
 from race_model import read_json
 
 
-def folders(root):
-    """One request's canonical event directories; no raw reads or retained cache."""
+_scan=ContextVar('session_discovery',default=None)
+
+
+@contextmanager
+def shared_discovery():
+    """One read job only. Never reuse a scan across changes or in another worker."""
+    token=_scan.set({})
+    try:yield
+    finally:_scan.reset(token)
+
+
+def folders(root,*,slim_records=None):
     root=Path(root).resolve()
-    from session_retention import recover
+    cache=_scan.get()
+    if cache is None:
+        yield from _discover(root,slim_records)
+        return
+    if root not in cache:
+        records={}
+        cache[root]=(tuple(_discover(root,records)),records)
+    found,records=cache[root]
+    if slim_records is not None:slim_records.update(records)
+    yield from found
+
+
+def _discover(root,slim_records):
+    from session_retention import recover,discovered_record
     recover(root)
     hidden=superseded(root)
     for category in ('Logs','ImportedLogs','RecoveredLogs','DemoLogs'):
-        from session_retention import retained
-        for candidate in (root/category).iterdir() if (root/category).is_dir() else ():
+        group=root/category
+        if not group.is_dir() or group.is_symlink() or group.is_junction():continue
+        for candidate in group.iterdir():
             if not candidate.is_dir() or candidate.is_symlink() or candidate.is_junction():continue
             folder=candidate.resolve()
-            if folder not in hidden and folder.is_relative_to(root) and ((folder/'session.json').is_file() or retained(folder)):
-                yield category,folder
+            if folder in hidden or folder.parent!=group:continue
+            if not (folder/'session.json').is_file():
+                record=discovered_record(folder)
+                if not record:continue
+                if slim_records is not None:slim_records[str(folder)]=record
+            yield category,folder
 
 
 def superseded(root):

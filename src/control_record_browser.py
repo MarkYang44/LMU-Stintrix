@@ -19,7 +19,9 @@ class Loader:
         else:self.read()
     def read(self,force=False):
         if self.running:self.pending=self.pending or force;return
-        self.start(self.reader,'正在读取赛事记录…')
+        preview=getattr(self.page,'preview',False)
+        if preview:self.page.load_failed=False
+        self.start(self.reader,'上次列表 · 正在后台更新…' if preview else '正在读取赛事记录…')
     def start(self,worker,title,writing=False):
         if self.running or self.app.closing:return False
         self.running=True;self.writing=writing;self.title=title

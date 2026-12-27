@@ -18,7 +18,7 @@
 ![macOS arm64](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-555555)
 [![MIT License](https://img.shields.io/badge/license-MIT-668B28)](LICENSE)
 
-**[下载 Windows x64 · v0.4.11](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) · [Mac 使用说明](docs/MACOS.md) · [其他版本](https://github.com/MarkYang44/LMU-Stintrix/releases)
+**[下载 Windows x64 · v0.4.12](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-macos-arm64.dmg) · [Mac 使用说明](docs/MACOS.md) · [其他版本](https://github.com/MarkYang44/LMU-Stintrix/releases)
 
 ## 项目简介
 
@@ -52,15 +52,17 @@
 - HUD 右键菜单按显示、附加面板、参考圈、面板尺寸与记录分组，标出当前选项并显示 F6–F11 快捷键；菜单、F10 或小面板里的所有参数都直接打开**设置**的对应分区，设置中还提供采样预设，HUD 运行时显示实测频率。
 - LMU 参考圈：按 F6 实时显示与同车同赛道已记录最快圈（或固定参考圈）的差值；在**运行与 HUD → 参考圈**选择来源与圈类型。
 - EVO 新增挡位／RPM 紧凑仪表条、游戏升挡与限转提示，以及 ABS／TC／ESC 实际干预灯和时间刻度。在“运行与 HUD”或 HUD 右键菜单分别开关，只影响显示；新增原生字段仍随每个采集样本完整保存，不受物理／仪表输入切换影响。
-- LMU 报告中的待确认圈按无效处理。EVO 分别保存两个原始有效性标志，冲突时优先保留明确的有效信号；未确认或无法拆分的历史合并信号仍标为待确认。采集缺口和进站另行影响统计资格。
+- LMU 报告中的待确认圈按无效处理，不参与最快圈评选。EVO 分别保存两个原始有效性标志，冲突时优先保留明确的有效信号。未确认或无法拆分的历史合并信号仍标为待确认。采集缺口和进站另行影响统计资格。
 
 ### 赛后，留下可复盘的记录
 
 - 排位／计时赛与正赛自动记录，练习赛录制可按需开启，EVO 同时支持按需记录巡航。
 - 无损保存遥测，支持 CSV 导出、赛事搜索与 ZIP / 7z 赛事包。
+- 打开 **赛事复盘** 或 **赛道最快圈** 时，先显示上次保存的列表，同时在后台更新资料库。等待时即可搜索、筛选和选择记录，更新完成后可操作赛事文件。
 - 后台报告显示分步状态，失败任务可重试；EVO 在停止采集后处理报告与压缩，减少驾驶期间的后台负载。
 - 支持批量更正线上／线下分类，保留原始记录。选中一场后，点击**赛事复盘 → 更多操作 → 赛事目录**即可打开本机文件夹。两款游戏均提供红色“删除选中记录”按钮，执行前会要求确认。
-- 需要释放空间时，建议先导出完整备份，再用**更多操作 → 赛事包瘦身**预览可节省的空间。确认后仅保留圈速单、比赛日志两张 PNG 和经验证的最快有效圈原精度数据。没有有效圈时只留两张图片，目录内其余文件将永久删除。
+- 需要释放空间时，可逐场勾选或点击表头复选框全选筛选结果，打开 **更多操作 → 赛事包瘦身** 预览可节省的空间。仍在录制或已瘦身的赛事会自动跳过。
+- 选择 **备份后瘦身**，程序会逐场生成并校验独立的 ZIP 赛事包。备份校验失败的赛事保留原样。瘦身后仅保留圈速单、比赛日志两张 PNG 和经验证的最快有效圈原精度数据（JSON 和 CSV）。没有有效圈时只留两张图片，目录内其余文件将永久删除。
 
 ### 比较两圈，找到差异
 
@@ -93,17 +95,17 @@
 
 ## 下载安装
 
-**Mac** · 下载 [Apple Silicon DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) 或 [应用 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.zip)，将 **LMU-Stintrix.app** 拖入“应用程序”。当前版本使用临时签名，未经 Apple 公证，首次打开请参阅 [Mac 使用说明](docs/MACOS.md)。
+**Mac** · 下载 [Apple Silicon DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-macos-arm64.dmg) 或 [应用 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-macos-arm64.zip)，将 **LMU-Stintrix.app** 拖入“应用程序”。当前版本使用临时签名，未经 Apple 公证，首次打开请参阅 [Mac 使用说明](docs/MACOS.md)。
 
 **Windows**
 
-1. [直接下载 Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip)。
+1. [直接下载 Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/LMU-Stintrix-v0.4.12-windows-x64.zip)。
 2. 将整个压缩包解压到可写文件夹。
 3. 双击 **`LMU-Stintrix.exe`**。
 
 请保留 EXE 旁的 `_internal`，移动程序时一起移动整个文件夹。更新时保留自己的 `data/` 和设置。
 
-两个平台均无需安装 Python，可使用 [SHA256SUMS.txt](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/SHA256SUMS.txt) 核对下载文件。
+两个平台均无需安装 Python，可使用 [SHA256SUMS.txt](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.12/SHA256SUMS.txt) 核对下载文件。
 
 <details>
 <summary>从源码运行</summary>

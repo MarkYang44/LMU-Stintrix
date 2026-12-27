@@ -80,7 +80,7 @@ def build_model(folder):
     official=[e for e in events if e['event']=='official_lap']
     for event in official:
         value=event['data'];start=number(value.get('start'))
-        matches=[lap for lap in laps if start is not None and abs(lap['start']-start)<.3]
+        matches=[lap for lap in laps if start is not None and lap['start'] is not None and abs(lap['start']-start)<.3]
         target=matches[0] if len(matches)==1 else None
         if target is None:
             target=dict(num=value['num'],telemetry_lap=value.get('telemetry_lap'),start=start,time=None,

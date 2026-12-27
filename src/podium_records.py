@@ -24,8 +24,8 @@ def events(folder):
             payload=json.loads(row.get('payload_json','{}'))
             if isinstance(payload,dict):yield dict(time=numeric(row.get('session_time_s')),event=row.get('event'),data=payload)
 
-def result_summary(folder):
-    summary=read_json(folder/'race_summary.json',{})
+def result_summary(folder,summary=None):
+    if summary is None:summary=read_json(folder/'race_summary.json',{})
     if not isinstance(summary,dict):summary={}
     if summary and not summary.get('recovered'):return summary
     # Recovery is accepted only if an explicit journal end confirms a finish.
@@ -38,24 +38,23 @@ def result_summary(folder):
 
 def index(root):
     root=Path(root).resolve();winners={};conflicts=set();missing=0
-    from race_mode import overlay,annotate,mode
+    from race_mode import overlay,apply_annotation,mode
     modes=overlay(root)
-    from session_groups import superseded
-    hidden=superseded(root)
     from session_groups import folders
-    for category,source_folder in folders(root):
+    retained={}
+    for category,source_folder in folders(root,slim_records=retained):
         if category not in CATEGORIES:continue
         for path in (source_folder/'session.json',):
-            folder=path.parent.resolve()
-            if folder in hidden:continue
-            if not folder.is_relative_to(root):continue
+            folder=source_folder
             try:
-                meta=read_json(path,{})
-                if isinstance(meta,dict):meta=annotate(meta,folder,modes)
+                slim=retained.get(str(folder))
+                stored=slim.get('metadata',{}) if slim else {}
+                meta=stored.get('session.json') if slim else read_json(path,{})
+                if isinstance(meta,dict):meta=apply_annotation(meta,modes.get(str(folder),{}))
                 if not isinstance(meta,dict) or session_label(meta.get('session'))!='Race':continue
                 if meta.get('demo') is True or text(meta.get('source'))=='synthetic demo':continue
                 if meta.get('status') not in ('complete','completed','finished','imported','recovered'):continue
-                s=result_summary(folder);place=rank(s.get('finish_class_place'))
+                s=result_summary(folder,stored.get('race_summary.json'));place=rank(s.get('finish_class_place'))
                 group=canonical_class(s.get('vehicle_class') or meta.get('vehicle_class'))
                 if s.get('finish_flag')!=1 or isinstance(s.get('finish_flag'),bool):continue
                 if place is None or not group or s.get('class_position_available') is False:
@@ -67,7 +66,7 @@ def index(root):
                 if key in winners:
                     if winners[key]['place']!=place:conflicts.add(key);winners.pop(key)
                     continue
-                fastest=read_json(folder/'fastest_lap_summary.json',{})
+                fastest=stored.get('fastest_lap_summary.json',{}) if slim else read_json(folder/'fastest_lap_summary.json',{})
                 if not isinstance(fastest,dict):fastest={}
                 lap=fastest.get('lap',{})
                 if not isinstance(lap,dict):lap={}

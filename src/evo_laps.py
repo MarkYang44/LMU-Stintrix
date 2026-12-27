@@ -159,12 +159,13 @@ def _index(folder):
     value['signature']=key;atomic_json(path,value);return value
 
 
-def model(folder):
+def model(folder,*,transient=False):
     from race_model import read_json
     from library import session_label
     folder=Path(folder);meta=read_json(folder/'session.json',{})
     if meta.get('simulator_id')!='ac_evo' or meta.get('status')=='recording':raise ValueError('Not a completed EVO record')
-    value=index(folder);laps=value['laps'];events=value['events']
+    value=scan(folder) if transient else index(folder)
+    laps=value['laps'];events=value['events']
     return dict(format='stintrix.race-report',version=1,session=meta,session_type=session_label(meta.get('session')),
         summary={},laps=laps,events=events,origin=min((lap['start'] for lap in laps),default=0),fastest=value['fastest'],
         sector_bests=[None,None,None],scoring_available=False,lap_number_source='evo_counter',
@@ -212,23 +213,28 @@ def read_curve(folder,best,value,target,csv_file=None):
     return data
 
 
-def export(folder,target=None):
+def export(folder,target=None,*,verified_scan=None,keep_csv=False):
     """Shared personal-record schema; exact input values, no boundary synthesis."""
     from laps import write_json,FORMAT,DATA_COLUMNS
     from storage import atomic_json
     from race_model import read_json
     folder=Path(folder);target=Path(target or folder);target.mkdir(parents=True,exist_ok=True)
-    value=index(folder);best=value['fastest'];meta=read_json(folder/'session.json',{})
+    value=index(folder) if verified_scan is None else verified_scan
+    best=value['fastest'];meta=read_json(folder/'session.json',{})
     summary=dict(status='no_complete_lap',simulator_id='ac_evo',signature=value['signature'])
     if best:
-        info=lap_info(best);data=read_curve(folder,best,value,target)
+        info=lap_info(best)
+        if keep_csv:
+            with (target/'fastest_lap.csv').open('w',encoding='utf-8',newline='') as stream:
+                data=read_curve(folder,best,value,target,csv_file=stream)
+        else:data=read_curve(folder,best,value,target)
         record=dict(format=FORMAT,version=1,id=folder.name+':'+str(best['num']),session=meta,lap=info,
             data_columns=DATA_COLUMNS,data=data,conditions={},trajectory=None,reference_kind='fastest',
             input_channels=meta.get('input_channels',{}),simulator_id='ac_evo')
         try:
             if len(data)!=best['end_index']-best['first_index'] or stamp(folder)!=value['signature']:raise OSError('EVO lap source changed; retry after capture stops')
             write_json(target/'fastest_lap.json',record)
-            write_curve(target/'fastest_lap.html',record,target/'fastest_lap.json')
+            if not keep_csv:write_curve(target/'fastest_lap.html',record,target/'fastest_lap.json')
         finally:data.close()
         summary.update(status='saved',file='fastest_lap.json',session=meta,lap=info,conditions={})
     atomic_json(target/'fastest_lap_summary.json',summary)

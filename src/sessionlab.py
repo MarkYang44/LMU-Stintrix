@@ -5,6 +5,7 @@ from json_store import load as load_json
 import math
 from telemetry_file import Path
 import statistics
+from lap_selection import rank
 from laps import comparison_data,trajectory_data,extract_best,DATA_COLUMNS,FORMAT,write_json,safe_name
 
 CONDITION_RULES={'fuel_l':2,'tyre_compound':0,'track_temp_c':5,'wetness':.1,'tc_level':0,'abs_level':0}
@@ -120,7 +121,7 @@ def analyze_session(folder):
         vehicle=lap_telemetry(best,vehicle_bundle)
         if vehicle:info['vehicle_summary']=vehicle['summary']
         summaries.append(info)
-        if shared is not None and ('best' not in shared.values or best['end_s']-best['start_s']<shared.values['best']['time_s']):
+        if shared is not None and ('best' not in shared.values or rank(best)<rank(shared.values['best'])):
             shared.values.update(best=best,best_curve=data,best_conditions=condition,best_actions=action)
         # Keep at most five actual candidates; representative is an observed lap.
         recent.append(info);del recent[:-5]

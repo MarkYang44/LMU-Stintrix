@@ -448,7 +448,7 @@ class ControlCenter:
             if tree.winfo_exists() and tree.winfo_ismapped():self.refresh();return 'break'
         token=self.root.bind('<F5>',refresh_key,add='+')
         tree.bind('<Destroy>',lambda e:self.root.unbind('<F5>',token) if e.widget is tree else None,add='+')
-        self.refresh()
+        self.refresh(opening=True)
 
     def focus_search(self,_=None):
         guide=getattr(self,'guide_page',None)
@@ -465,7 +465,7 @@ class ControlCenter:
     def describe_selection(self):
         if not hasattr(self,'event_detail'):return
         ids=self.tree.selection() if self.tree else ()
-        if not ids:
+        if not ids or getattr(self.tree,'preview',False):
             self.event_detail.set('');preview=getattr(self,'evo_preview',None)
             if preview is not None and preview.winfo_exists():preview.clear()
             self.show_selection_line();return
@@ -497,28 +497,63 @@ class ControlCenter:
         self.update_toolbar()
         if self.tree and self.tree.checkboxes:self.selected_count.set(tr('已选 {selected} 场 / 列表 {total} 场').format(selected=len(self.tree.selection()),total=len(self.tree.get_children())))
 
-    def refresh(self):
+    def _show_sessions(self,result,*,preview=False):
+        tree=self.tree
+        selected={self.items[int(i)]['folder'] for i in tree.selection()} if tree else set()
+        self.items=result
+        chosen=[str(i) for i,item in enumerate(result) if item['folder'] in selected]
+        if tree:
+            tree.preview=preview
+            tree.preview_failed=False
+        if not preview:self.recent.adopt(result)
+        restoring=getattr(self,'restore_list_context',False)
+        if restoring and not selected:chosen=self.browsing.selected(self.page,result)
+        if hasattr(self,'review_filters') and self.review_filters.winfo_exists():self.review_filters.update_options(result)
+        self.populate(chosen)
+        if restoring and tree:
+            self.browsing.restore(self,True);self.restore_list_context=False
+            if self.page==1 and getattr(self,'session_location',None) and tree.selection():self.session_locator.reveal(tree.selection()[0])
+
+    def refresh(self,*,status_message=None,opening=False):
         from library import inventory
-        if self.tree and self.tree.winfo_exists() and not self.tree.get_children():self.tree.set_empty('正在读取赛事记录…')
+        import library_preview
+        root=self.data_path
         generation=self.scan_generation
+        tree=self.tree
+        if opening and self.page==1 and not getattr(self,'session_location',None):
+            cached=library_preview.load(root,'sessions')
+            if cached:
+                self._show_sessions(cached,preview=True)
+                self.status.set(tr('上次列表仅供浏览，更新完成后可操作'))
+        if tree and tree.winfo_exists() and not tree.get_children() and not getattr(tree,'preview',False):
+            tree.set_empty('正在读取赛事记录…')
+        if getattr(tree,'preview',False):
+            tree.preview_failed=False
+            self.show_selection_line()
         def done(result,error):
-            if self.closing or generation!=self.scan_generation:return
+            if self.closing or generation!=self.scan_generation or tree is not self.tree:return
             if error:
                 self.status.set(error)
-                if self.tree and self.tree.winfo_exists():self.tree.set_empty('记录读取失败，可重试。','重新加载',self.refresh)
+                if tree and tree.winfo_exists():
+                    if getattr(tree,'preview',False):
+                        tree.preview_failed=True
+                        self.show_selection_line()
+                    else:tree.set_empty('记录读取失败，可重试。','重新加载',self.refresh)
                 return
-            selected={self.items[int(i)]['folder'] for i in self.tree.selection()} if self.tree else set()
-            self.items=result;chosen=[str(i) for i,item in enumerate(result) if item['folder'] in selected]
-            self.recent.adopt(result)
-            restoring=getattr(self,'restore_list_context',False)
-            if restoring and not selected:chosen=self.browsing.selected(self.page,result)
-            if hasattr(self,'review_filters') and self.review_filters.winfo_exists():self.review_filters.update_options(result)
-            self.populate(chosen)
-            if restoring:
-                self.browsing.restore(self,True);self.restore_list_context=False
-                if self.page==1 and getattr(self,'session_location',None) and self.tree.selection():self.session_locator.reveal(self.tree.selection()[0])
-            self.status.set(f"{len(result)}{tr(' 场本地记录 · 旧 Practice 记录仍保留')}")
-        self.run_background(lambda:inventory(ROOT),done)
+            self._show_sessions(result)
+            self.status.set(status_message or f"{len(result)}{tr(' 场本地记录 · 旧 Practice 记录仍保留')}")
+        # Re-entering either list while the same read is running reuses the
+        # worker. Explicit refreshes after mutations always request a new scan.
+        running=getattr(self,'_inventory_read',None)
+        if opening and running and running['root']==root:
+            running['done']=done
+            return
+        request=self._inventory_read=dict(root=root,done=done)
+        def finish(result,error):
+            if self._inventory_read is not request:return
+            self._inventory_read=None
+            request['done'](result,error)
+        self.run_background(lambda:library_preview.refresh(root,'sessions',lambda:inventory(root)),finish)
 
     def populate(self,selected=None):
         from track_names import display,search_text
@@ -537,6 +572,9 @@ class ControlCenter:
             from event_filters import TRUST,QUALITY
             from track_names import layout
             f=normalize(value)
+            if self.simulator=='ac_evo':
+                from evo_record_presentation import known
+                if not known(f.get('vehicle_class')):f['vehicle_class']=''
             from event_result_label import label as result_label
             rows.append((str(i),(value['date'][:19].replace('T',' '),session_type(value['session_type']),result_label(f),tr(__import__('race_mode').LABELS[value.get('race_mode','unknown')]),display(value['track']),value['vehicle'],lap,layout(f['track'],f['layout'],f.get('length_m')),f.get('vehicle_class',''),tr(TRUST.get(f.get('trust'),'未知')),tr(QUALITY.get(f.get('quality'),'完整性未知')))))
         self.tree.marked,self.tree.gaps=self.personal_bests(gaps=True)
@@ -597,21 +635,26 @@ class ControlCenter:
         table.bind('<Destroy>',lambda e:self.scroll.unbind('<Configure>',token) if e.widget is table else None,add='+')
         table.fill_list=schedule;schedule()
 
-    def selection(self,count=1):
+    def selection(self,count=1,*,allow_incomplete=False):
+        if getattr(self.tree,'preview',False):
+            raise ValueError(tr('上次列表仅供浏览，更新完成后可操作'))
         chosen=[self.items[int(i)] for i in self.tree.selection()] if self.tree else []
         if count is None and not chosen:raise ValueError('请至少勾选一场赛事记录')
         if count is not None and len(chosen)!=count:raise ValueError(f'请选择 {count} 场赛事记录')
-        if any(v['status'] in ('recording','write_error') for v in chosen):raise ValueError('请等记录完整保存后再操作')
+        if not allow_incomplete and any(v['status'] in ('recording','write_error') for v in chosen):raise ValueError('请等记录完整保存后再操作')
         return chosen
 
-    def with_selection(self,action,count=1):
-        try:action(self.selection(count))
+    def with_selection(self,action,count=1,*,allow_incomplete=False):
+        try:action(self.selection(count,allow_incomplete=True) if allow_incomplete else self.selection(count))
         except (ValueError,OSError) as error:self.status.set(str(error))
 
     def report(self,name):
         def action(items,name=name):
             folder=Path(items[0]['folder']);path=folder/name
             from session_retention import retained,curve
+            if items[0].get('derived_fastest') and name=='fastest_lap.html':
+                from lap_provenance import curve as derived_curve
+                self.work(lambda:derived_curve(self.data_path,folder),open_path);return
             if retained(folder) and name=='fastest_lap.html':
                 self.work(lambda:curve(self.data_path,folder),open_path);return
             if retained(folder) and name=='review.html':name='比赛日志.png'

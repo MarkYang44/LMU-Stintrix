@@ -29,33 +29,8 @@ def summary_for(root,folder,metadata=None):
         # Historical raw data stays untouched. Only derived EVO lap artifacts
         # are created; the streaming index is reused by images and reviews.
         return export(folder),folder
-    path=folder/'fastest_lap_summary.json'
-    try:
-        value=json.loads(path.read_text(encoding='utf-8'))
-        if isinstance(value,dict):return value,folder
-    except (OSError,ValueError):pass
-    # Missing reports must not hide a valid record. Derive only in a private cache.
-    files=[folder/name for name in ('inputs.csv','session.json','vehicle.csv','native_channels.json')]
-    signature=[(str(p),p.stat().st_size,p.stat().st_mtime_ns) for p in files if p.exists()]
-    from cache_tokens import token
-    key=token(root,'record-cache',signature)
-    cache=root/'PersonalRecords'/'Cache'/key;cached=cache/'summary.json'
-    try:
-        value=json.loads(cached.read_text(encoding='utf-8'))
-        if isinstance(value,dict):
-            from cache_budget import touch
-            touch(cache);return value,cache
-    except (OSError,ValueError):pass
-    from laps import extract_best,lap_record,write_json
-    best,candidates,error=extract_best(folder/'inputs.csv')
-    summary=dict(status='no_complete_lap')
-    if best and best['validity']=='verified' and sum(v['number']==best['number'] for v in candidates)==1:
-        record=lap_record(folder,best)
-        cache.mkdir(parents=True,exist_ok=True);write_json(cache/'record.lap.json',record)
-        summary=dict(status='saved',file='record.lap.json',session=record['session'],lap=record['lap'],conditions=record['conditions'])
-    cache.mkdir(parents=True,exist_ok=True);write_json(cached,summary)
-    from cache_budget import enforce
-    enforce(root,keep=[cache]);return summary,cache
+    from lap_provenance import resolve
+    return resolve(root,folder,meta)
 
 
 def entries(root):
@@ -63,27 +38,29 @@ def entries(root):
     root=Path(root).resolve();result=[]
     from race_mode import overlay,apply_annotation,mode
     modes=overlay(root)
-    from session_groups import superseded
-    hidden=superseded(root)
     from session_groups import folders
-    for category,source_folder in folders(root):
+    from simulators import identity,root_identity
+    simulator=root_identity(root)
+    retained={}
+    for category,source_folder in folders(root,slim_records=retained):
         if category not in ('Logs','ImportedLogs','RecoveredLogs'):continue
         for path in (source_folder/'session.json',):
             try:
-                canonical=path.parent.resolve()
-                if canonical in hidden or not canonical.is_relative_to(root):continue
+                canonical=source_folder
                 from race_model import read_json
-                meta=read_json(path,{})
+                slim=retained.get(str(canonical))
+                meta=slim['metadata']['session.json'] if slim else read_json(path,{})
                 if isinstance(meta,dict):meta=apply_annotation(meta,modes.get(str(canonical),{}))
                 if not isinstance(meta,dict):continue
-                from simulators import accepts
-                if not accepts(root,meta):continue
+                if identity(meta)!=simulator:continue
                 if meta.get('status') in ('recording','write_error'):continue
                 if text(meta.get('source')).startswith('synthetic demo') or meta.get('demo') is True:continue
-                summary,base=summary_for(root,path.parent,meta)
+                if slim:summary,base=slim['metadata']['fastest_lap_summary.json'],canonical
+                else:summary,base=summary_for(root,canonical,meta)
                 if summary.get('status')!='saved':continue
                 lap=summary['lap'];duration=float(lap['time_s']);length=float(lap['track_length_m'])
-                if lap.get('validity')!='verified' or lap.get('lap_invalidated') or lap.get('in_pits'):continue
+                from lap_selection import verified
+                if not verified(lap):continue
                 if not math.isfinite(duration) or duration<=0 or not math.isfinite(length) or length<=100:continue
                 file=(base/summary['file']).resolve()
                 if not file.is_relative_to(root) or not file.is_file():continue

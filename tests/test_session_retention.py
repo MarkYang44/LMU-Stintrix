@@ -17,8 +17,11 @@ from tests import test_personal_records as fixtures
 TEMPLATE=fixtures.TEMPLATE
 
 
-def fixture(root,name='race'):
+def fixture(root,name='race',*,all_invalid=False):
     folder=fixtures.FeatureTests().session(root,name,source='fixture',vehicle_class='LMGT3')
+    if all_invalid:
+        from tests.test_core import Tests
+        Tests().lap_csv(folder,all_invalid=True)
     from laps import export_fastest
     export_fastest(folder,TEMPLATE)
     for i,label in enumerate(retention.IMAGES):
@@ -62,11 +65,9 @@ class Data(unittest.TestCase):
             self.assertTrue(other.exists())
 
     def test_no_valid_lap_keeps_two_images_and_combines_pages_losslessly(self):
-        from storage import atomic_json
         from library import inventory
         with tempfile.TemporaryDirectory(dir=ROOT/'_local') as temporary:
-            root=Path(temporary);folder=fixture(root)
-            atomic_json(folder/'fastest_lap_summary.json',dict(status='no_complete_lap'))
+            root=Path(temporary);folder=fixture(root,all_invalid=True)
             Image.new('RGB',(120,30),'#19ab36').save(folder/'圈速单_002.png')
             retention.apply(root,retention.prepare(root,'Logs/race'))
             self.assertEqual({p.name for p in folder.iterdir()},set(retention.IMAGES))
@@ -149,10 +150,8 @@ class Data(unittest.TestCase):
 
     def test_slim_sevenzip_and_no_valid_lap_packages_roundtrip(self):
         from session_archive import export_session,import_session
-        from storage import atomic_json
         with tempfile.TemporaryDirectory(dir=ROOT/'_local') as temporary:
-            root=Path(temporary);folder=fixture(root)
-            atomic_json(folder/'fastest_lap_summary.json',dict(status='no_complete_lap'))
+            root=Path(temporary);folder=fixture(root,all_invalid=True)
             retention.apply(root,retention.prepare(root,'Logs/race'))
             package=export_session(root,'Logs/race',root/'exports',format='7z')
             target=root/'other';target.mkdir()

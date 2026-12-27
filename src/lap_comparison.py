@@ -16,8 +16,8 @@ def valid_laps(folder):
         from evo_comparison import valid_laps as evo_valid
         return evo_valid(folder)
     scan=complete_laps(folder)
-    return [v for v in scan['laps'] if v.get('validity')=='verified'
-            and not v.get('lap_invalidated') and not v.get('in_pits')]
+    from lap_selection import verified
+    return [v for v in scan['laps'] if verified(v)]
 
 
 def validate_pair(selections):

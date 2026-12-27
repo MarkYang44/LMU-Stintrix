@@ -51,9 +51,9 @@ class UnknownNotice(tk.Frame):
             self.actions.append(page.app.button(row,title,lambda k=kind:self.confirm(k),False,140))
     def confirm(self,kind):
         p=self.page
-        if p.alive() and not p.loader.running and eligible(p.app,p.selected) and mode(p.selected)=='unknown':return quick(p.app,dict(p.selected),kind,lambda:p.loader.read(True),p.say)
+        if p.alive() and not getattr(p,'preview',False) and not p.loader.running and eligible(p.app,p.selected) and mode(p.selected)=='unknown':return quick(p.app,dict(p.selected),kind,lambda:p.loader.read(True),p.say)
     def sync(self):
-        p=self.page;show=eligible(p.app,p.selected) and mode(p.selected)=='unknown'
+        p=self.page;show=not getattr(p,'preview',False) and mode(p.selected or {})=='unknown' and eligible(p.app,p.selected)
         visible=bool(self.winfo_manager())
         if show and not visible:self.pack(fill='x',before=p.table,pady=(5,0))
         elif not show and visible:self.pack_forget()

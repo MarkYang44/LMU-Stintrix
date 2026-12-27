@@ -1,3 +1,12 @@
+## v0.4.12 — 批量瘦身与列表预览
+
+- 赛事复盘支持全选后瘦身。预览区分可处理、已瘦身和跳过的场次，单场还在录制或写入异常时，其余可用赛事仍可继续。
+- 新增「备份后瘦身」。每场先写入独立 ZIP，读回校验通过后再瘦身。直接确认会永久移除其余文件，若要保留整场遥测，请先备份。
+- 赛事复盘与个人赛道纪录先显示本机上次成功读取的列表，再从资料库更新。预览时可搜索和选择，涉及原文件的操作等更新完成后开放。
+- LMU 结合比赛计时和有效性记录复核最快圈，排除待确认圈，兼容旧版含插值端点的瘦身包。AC EVO 的判圈规则保持不变。
+
+English — Select all to slim eligible sessions. Busy or incomplete records are skipped individually. Choose **Back up and slim** to verify a separate ZIP for each session before removing its full telemetry. Session review and personal bests can now show a local preview while the library refreshes. LMU excludes pending laps and accepts older slim archives with interpolated endpoints. AC EVO lap validity stays unchanged.
+
 ## v0.4.11 — LMU 圈 A / 圈 B 对比
 
 - 勾选三场及以上赛事后，分别指定 A、B 的赛事和有效圈。选择器和离线报告统一识别斯帕同路线的 Endurance 别名，仍校验赛道布局与长度。

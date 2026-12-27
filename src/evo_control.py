@@ -106,7 +106,7 @@ def toolbar(app):
     from control_danger import Danger
     from control_list_context import install as context_menu
     from control_action_menu import ActionMenu,MenuAction
-    count=lambda:len(app.tree.selection()) if app.tree else 0
+    count=lambda:len(app.tree.selection()) if app.tree and not getattr(app.tree,'preview',False) else 0
     single=lambda:count()==1;chosen=lambda:count()>0
     button=app.button(host,'更多操作 ▾',lambda:menu.toggle(),False,96,compact=True)
     from control_event_filters import edit_note

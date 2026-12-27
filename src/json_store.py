@@ -149,7 +149,7 @@ def load(path,fields=None,chunk_size=65536):
             stream.seek(0)
         from paths import data_directory
         scratch=data_directory()/'_work'
-        if fields is None:scratch.mkdir(parents=True,exist_ok=True)
+        if fields is None or 'data' in fields:scratch.mkdir(parents=True,exist_ok=True)
         reader=Reader(stream,scratch,chunk_size,fields);value=reader.value();reader.space()
         if reader.peek():raise ValueError('Trailing JSON content')
         return value

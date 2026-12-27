@@ -47,7 +47,10 @@ def stamps(paths):
 
 
 def source(folder):
-    return stamps(Path(folder)/name for name in ('session.json','inputs.csv','inputs.csv.stc','vehicle.csv','vehicle.csv.stc','native_channels.json'))
+    folder=Path(folder)
+    files=['session.json','inputs.csv','inputs.csv.stc','vehicle.csv','vehicle.csv.stc','native_channels.json']
+    if (folder/'race_events.csv').is_file():files.append('race_events.csv')
+    return stamps(folder/name for name in files)
 
 
 def scan(folder,reader,*,namespace='lmu',files=(),limit=16,max_file_bytes=None):

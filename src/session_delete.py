@@ -39,6 +39,8 @@ def remove(root,key):
         _,store=location(folder)
         files_snapshot(store)
     shutil.rmtree(folder)
+    from library_preview import invalidate
+    invalidate(root)
     if slim:shutil.rmtree(store)
     warning=''
     if notes is not None:

@@ -1,4 +1,5 @@
-"""Streamed ZIP / 7z exports; no content hashing or verification passes."""
+"""Streamed exports. Only explicit pre-slim backups require a verified readback."""
+import hashlib
 from datetime import datetime, timezone
 import json
 import os
@@ -11,7 +12,7 @@ import tempfile
 import uuid
 from contextlib import contextmanager
 import zipfile
-from library import inventory,session_label
+from library import session_label,session_note
 from laps import safe_name
 
 from legacy_identity import ARCHIVE_FORMAT
@@ -86,29 +87,65 @@ def export_session(root,key,destination,format='zip'):
     destination=Path(destination).resolve()
     if destination.is_relative_to(folder):raise ValueError('导出目录不能位于这场比赛内部')
     destination.mkdir(parents=True,exist_ok=True)
-    files=_files(folder)
-    item=next(v for v in inventory(root) if v['key']==str(folder.relative_to(root)))
-    note=dict(text=item['note'],traffic=item['traffic'])
+    return _write_zip(root,folder,meta,destination)
+
+
+def backup_session(root,folder,key,destination):
+    """Fresh importable archive. Never use the normal size/mtime export cache."""
+    root=Path(root).resolve();folder=Path(folder).resolve();destination=Path(destination).resolve()
+    if not folder.is_relative_to(root) or not destination.is_dir():
+        raise ValueError('请选择有效的备份目录')
+    for category in (*COLLECTIONS,'SessionRetention'):
+        if destination.is_relative_to(root/category):
+            raise ValueError('请选择赛事记录目录以外的备份位置')
+    meta=json.loads((folder/'session.json').read_text(encoding='utf-8-sig'))
+    return _write_zip(root,folder,meta,destination,backup_key=key)
+
+
+def _verify_backup(path,expected):
+    with zipfile.ZipFile(path,'r') as archive:
+        manifest=_validate(archive)
+        if manifest!=expected or manifest['files']['session.json']['bytes']>MAX_MANIFEST:
+            raise ValueError('赛事备份校验失败，原始记录已保留')
+        for name,entry in manifest['files'].items():
+            with archive.open('session/'+name) as member:
+                if hashlib.file_digest(member,'sha256').hexdigest()!=entry['sha256']:
+                    raise ValueError('赛事备份校验失败，原始记录已保留')
+
+
+def _note(root,folder):
+    item=session_note(root,folder)
+    return dict(text=str(item.get('text','')),traffic=bool(item.get('traffic',False)))
+
+
+def _write_zip(root,folder,meta,destination,*,backup_key=None):
     from export_cache import signature,find,remember
-    stamp=signature(files,note,format);existing=find(root,stamp,destination)
-    if existing:return existing
+    files=_files(folder)
+    note=_note(root,root/backup_key if backup_key else folder)
+    if not backup_key:
+        stamp=signature(files,note,'zip');existing=find(root,stamp,destination)
+        if existing:return existing
     fd,pending=tempfile.mkstemp(prefix='.stintrix-',suffix='.pending',dir=destination);os.close(fd)
     pending=Path(pending);entries={}
     try:
-        with zipfile.ZipFile(pending,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=True) as out:
+        with zipfile.ZipFile(pending,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=1 if backup_key else 6,allowZip64=True) as out:
             for name,path,size in files:
                 count=0;before=path.stat()
+                digest=hashlib.sha256() if backup_key else None
                 with path.open('rb') as source,out.open('session/'+name,'w',force_zip64=True) as target:
-                    for b in iter(lambda:source.read(CHUNK),b''):target.write(b);count+=len(b)
+                    for b in iter(lambda:source.read(CHUNK),b''):
+                        target.write(b);count+=len(b)
+                        if digest:digest.update(b)
                 after=path.stat()
                 if count!=size or before.st_mtime_ns!=after.st_mtime_ns or before.st_size!=after.st_size:
                     raise OSError('记录在导出时发生变化，请稍后重试')
                 entries[name]=dict(bytes=count)
+                if digest:entries[name]['sha256']=digest.hexdigest()
             if [n for n,_,_ in _files(folder)]!=[n for n,_,_ in files]:
                 raise OSError('记录文件列表发生变化，请稍后重试')
             manifest=dict(format=FORMAT,version=2,archive_id=_identity(entries,note),
-                exported_utc=datetime.now(timezone.utc).isoformat(),original_key=str(folder.relative_to(root)),
-                session_name=folder.name,files=entries,note=note,
+                exported_utc=datetime.now(timezone.utc).isoformat(),original_key=backup_key or str(folder.relative_to(root)),
+                session_name=Path(backup_key).name if backup_key else folder.name,files=entries,note=note,
                 summary={k:meta.get(k,'') for k in ('track','vehicle','driver','started_utc','status')})
             if meta.get('storage_mode')=='slim':manifest['retention']='slim'
             out.writestr('manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2))
@@ -117,7 +154,11 @@ def export_session(root,key,destination,format='zip'):
         target=destination/(label+'_'+manifest['archive_id'][:12]+'.stintrix.zip')
         # Unique existing exports are kept. A rename is atomic and fails if the target exists on Windows.
         if target.exists():target=target.with_name(target.stem+'_'+uuid.uuid4().hex[:8]+'.zip')
-        pending.rename(target);remember(root,stamp,target,manifest['archive_id'])
+        if backup_key:
+            with pending.open('r+b') as stream:os.fsync(stream.fileno())
+            _verify_backup(pending,manifest)
+        pending.rename(target)
+        if not backup_key:remember(root,stamp,target,manifest['archive_id'])
         return dict(path=str(target),bytes=target.stat().st_size,source_bytes=sum(e['bytes'] for e in entries.values()))
     finally:
         pending.unlink(missing_ok=True)
@@ -264,8 +305,7 @@ def export_7z(root,key,destination):
     root=Path(root).resolve();folder,meta=_session(root,key);destination=Path(destination).resolve()
     if destination.is_relative_to(folder):raise ValueError('导出目录不能位于这场比赛内部')
     destination.mkdir(parents=True,exist_ok=True);files=_files(folder)
-    item=next(v for v in inventory(root) if v['key']==str(folder.relative_to(root)))
-    note=dict(text=item['note'],traffic=item['traffic']);entries={};stamps={}
+    note=_note(root,folder);entries={};stamps={}
     from export_cache import signature,find,remember
     stamp=signature(files,note,'7z');existing=find(root,stamp,destination)
     if existing:return existing

@@ -13,7 +13,7 @@ Choose **LMU** or **AC EVO** under the Stintrix logo. Record and review on Windo
 
 See your inputs while driving. Compare braking, throttle application, and pace afterward. Keep a history of your progress.
 
-[![Release](https://img.shields.io/github/v/release/MarkYang44/LMU-Stintrix?label=release)](https://github.com/MarkYang44/LMU-Stintrix/releases/latest)
+[![Release](https://badgen.net/github/release/MarkYang44/LMU-Stintrix)](https://github.com/MarkYang44/LMU-Stintrix/releases/latest)
 ![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D4)
 ![macOS arm64](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-555555)
 [![MIT License](https://img.shields.io/badge/license-MIT-668B28)](LICENSE)

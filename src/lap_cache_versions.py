@@ -1,6 +1,6 @@
 """Algorithm-owned lap caches; UI/application releases do not change data rules."""
 KINDS=('scan','export')
-REVISION=1  # Bump when lap selection, curve/CSV semantics or schema changes.
+REVISION=2  # Bump when lap selection, curve/CSV semantics or schema changes.
 LEGACY_APPS=('0.3.15','0.3.16')  # Full output equality verified before admission.
 
 

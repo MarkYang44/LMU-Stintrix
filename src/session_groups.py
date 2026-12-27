@@ -5,11 +5,17 @@ from race_model import read_json
 
 def folders(root):
     """One request's canonical event directories; no raw reads or retained cache."""
-    root=Path(root).resolve();hidden=superseded(root)
+    root=Path(root).resolve()
+    from session_retention import recover
+    recover(root)
+    hidden=superseded(root)
     for category in ('Logs','ImportedLogs','RecoveredLogs','DemoLogs'):
-        for path in (root/category).glob('*/session.json'):
-            folder=path.parent.resolve()
-            if folder not in hidden and folder.is_relative_to(root):yield category,folder
+        from session_retention import retained
+        for candidate in (root/category).iterdir() if (root/category).is_dir() else ():
+            if not candidate.is_dir() or candidate.is_symlink() or candidate.is_junction():continue
+            folder=candidate.resolve()
+            if folder not in hidden and folder.is_relative_to(root) and ((folder/'session.json').is_file() or retained(folder)):
+                yield category,folder
 
 
 def superseded(root):

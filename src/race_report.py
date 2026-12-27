@@ -24,7 +24,10 @@ def write_text(path,value):
 
 @serialized
 def generate(folder,car_directory=None,renderer=None,force=False):
-    folder=Path(folder).resolve();meta=read_json(folder/'session.json',{})
+    folder=Path(folder).resolve()
+    from session_retention import report_guard
+    report_guard(folder)
+    meta=read_json(folder/'session.json',{})
     if meta.get('status')=='recording':raise ValueError('请等该场记录结束后再生成图片')
     from runtime_activity import busy
     if busy():

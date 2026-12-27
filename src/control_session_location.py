@@ -10,7 +10,8 @@ def identity(value):return os.path.normcase(os.path.abspath(str(value)))
 
 def locate(app,folder):
     folder=Path(folder).resolve()
-    if not folder.is_relative_to(app.data_path.resolve()) or not (folder/'session.json').is_file():
+    from session_retention import retained
+    if not folder.is_relative_to(app.data_path.resolve()) or not ((folder/'session.json').is_file() or retained(folder)):
         app.status.set(tr('赛事目录不可用或尚未完整保存'));return False
     if app.page==1:app.browsing.capture(app)
     previous=getattr(app,'session_location',None);origin=dict(previous['origin'] if previous else app.browsing.states.get(1,{}))

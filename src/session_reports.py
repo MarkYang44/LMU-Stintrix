@@ -15,6 +15,8 @@ def make_report(folder,isolated=None):
     import sys
     from pathlib import Path
     folder=Path(folder)
+    from session_retention import report_guard
+    report_guard(folder)
     from race_model import read_json
     use_worker=getattr(sys,'frozen',False) if isolated is None else isolated
     if use_worker:

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from pathlib import Path
 import tkinter as tk
 from control_theme import T
+from design_tokens import FONT, SPACE, SIZE
 from tkinter import ttk,filedialog,messagebox
 from app_config import ROOT, SIMULATOR
 from background import BackgroundTasks
@@ -163,7 +164,7 @@ class ControlCenter:
         from control_view_state import rebuild_interface
         return rebuild_interface(self)
 
-    def label(self,parent,text,size=10,color=None,bold=False):
+    def label(self,parent,text,size=FONT.body,color=None,bold=False):
         return Label(parent,text='' if isinstance(text,tk.Variable) else text,textvariable=text if isinstance(text,tk.Variable) else None,
             bg=parent.cget('bg'),fg=color or T.FG,font=(T.FONT,size,'bold' if bold else 'normal'),anchor='w',justify='left')
 
@@ -175,11 +176,11 @@ class ControlCenter:
         if title and action:
             # A card's own tool sits on its title line, beside what it edits.
             head=tk.Frame(body,bg=body.cget('bg'));head.pack(fill='x',pady=(0,5))
-            body.heading=self.label(head,title,14,T.FG,True);body.heading.pack(side='left',anchor='w')
+            body.heading=self.label(head,title,FONT.section,T.FG,True);body.heading.pack(side='left',anchor='w')
             body.action=self.button(head,*action,compact=True);body.action.pack_configure(side='right',padx=0,pady=0)
-        elif title:body.heading=self.label(body,title,14,T.FG,True);body.heading.pack(anchor='w',pady=(0,5))
+        elif title:body.heading=self.label(body,title,FONT.section,T.FG,True);body.heading.pack(anchor='w',pady=(0,5))
         if subtitle:
-            label=self.label(body,subtitle,9,T.MUTED);label.pack(fill='x',pady=(0,px(self.root,14)))
+            label=self.label(body,subtitle,FONT.caption,T.MUTED);label.pack(fill='x',pady=(0,px(self.root,14)))
             label.bind('<Configure>',lambda e:label.configure(wraplength=max(100,e.width)))
         return body
 
@@ -187,8 +188,8 @@ class ControlCenter:
         from control_video_widgets import Action
         button=Action(parent,text,command,width,primary)
         # Toolbars and card tools use the compact height; page commands keep the full one.
-        if compact:button.configure(height=px(button,38))
-        button.pack(side='left',padx=(0,px(self.root,9)),pady=4);return button
+        if compact:button.configure(height=px(button,SIZE.compact))
+        button.pack(side='left',padx=(0,px(self.root,SPACE.sm)),pady=SPACE.xs);return button
 
     def row(self,parent):
         row=tk.Frame(parent,bg=parent.cget('bg'));row.pack(fill='x',pady=5);return row
@@ -407,7 +408,7 @@ class ControlCenter:
         from control_search import SearchField
         row=self.row(body);self.search=tk.StringVar(self.root)
         # List tools share one line: the field names itself, filters and refresh follow.
-        entry=SearchField(row,textvariable=self.search,command=self.populate,placeholder='搜索时间、赛道、车辆或阶段',height=38)
+        entry=SearchField(row,textvariable=self.search,command=self.populate,placeholder='搜索时间、赛道、车辆或阶段',height=SIZE.compact)
         self.search_target=entry;entry.pack(side='left',fill='x',expand=True,padx=(0,px(row,9)))
         filters=self.button(row,'筛选条件',lambda:self.review_filters.toggle_filters(),False,112,compact=True) if filter_toggle else None
         self.review_refresh=self.button(row,'刷新记录',self.refresh,False,104,compact=True);self.review_refresh.pack_configure(padx=0)
@@ -477,6 +478,7 @@ class ControlCenter:
         if f.get('valid_laps') is not None:value+=' · '+tr('有效圈')+' '+str(f['valid_laps'])
         if f.get('gap_count') is not None:value+=' · '+tr('采样缺口')+' '+str(f['gap_count'])
         if f.get('trust')=='observed':value+=' · '+tr('末次观测排名不是确认完赛成绩')
+        if f.get('storage_mode')=='slim':value=tr('已瘦身 · 保留报告图片与最快有效圈')+' · '+value
         self.event_detail.set(value);self.show_selection_line()
 
     def show_selection_line(self):
@@ -607,8 +609,12 @@ class ControlCenter:
         except (ValueError,OSError) as error:self.status.set(str(error))
 
     def report(self,name):
-        def action(items):
+        def action(items,name=name):
             folder=Path(items[0]['folder']);path=folder/name
+            from session_retention import retained,curve
+            if retained(folder) and name=='fastest_lap.html':
+                self.work(lambda:curve(self.data_path,folder),open_path);return
+            if retained(folder) and name=='review.html':name='比赛日志.png'
             if name.endswith('.png'):
                 from control_report_images import show
                 show(self,folder,name)
@@ -667,7 +673,7 @@ class ControlCenter:
         from control_lap_pair import show
         try:
             chosen=self.selection(None) if self.tree and self.tree.selection() else []
-            show(self,ROOT,[Path(v['folder']) for v in chosen[:2]])
+            show(self,ROOT,[Path(v['folder']) for v in chosen])
         except (ValueError,OSError) as error:self.status.set(str(error))
 
     def compare_sessions(self):

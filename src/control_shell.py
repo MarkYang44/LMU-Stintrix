@@ -2,8 +2,9 @@
 from i18n import tr,Label
 import tkinter as tk
 from control_theme import T
+from design_tokens import FONT, RADIUS, SIZE, SPACE, GRID
 from tkinter import ttk,font as tkfont
-from control_motion import Motion,SmoothScroll,keyboard_action
+from control_motion import Motion,SmoothScroll,keyboard_action,blend
 from control_widgets import rounded,polygon_points,scale,px,Pill
 import branding
 from control_feedback import StatusFeedback
@@ -39,7 +40,7 @@ class Navigation(tk.Canvas):
     Rows keep one comfortable height; a short window first drops the group
     captions (small gaps still separate the groups), then tightens the rows.
     """
-    ROW=42;CAPTION=25;MINIMUM=34
+    ROW=SIZE.row;CAPTION=SPACE.xxl;MINIMUM=34
     def __init__(self,parent,names,command,ids=None):
         self.s=scale(parent);self.names=names;self.command=command;self.selected=0;self.position=0;self.marker_amount=1.;self.hovered=-1;self.paint_key=None
         self.ids=tuple(ids) if ids is not None else tuple(range(len(names)))
@@ -107,23 +108,22 @@ class Navigation(tk.Canvas):
         top,row=self.boxes[self.position];inset=4*s
         key=(w,h,self.selected,self.hovered,T.mode,i18n.language,getattr(self,'live',False),getattr(self,'compact_indices',False))
         if self.paint_key==key:
-            self.coords(self.highlight,*polygon_points(0,top+inset,w-1,row-2*inset,8*s))
-            self.coords(self.marker,*polygon_points(0,top+(row-22*s)/2,3*s,22*s*self.marker_amount,1*s))
+            self.coords(self.highlight,*polygon_points(0,top+inset,w-1,row-2*inset,RADIUS.control*s))
+            self.itemconfigure(self.highlight,fill=blend(T.RAIL,T.SELECT,self.marker_amount))
             return
         self.paint_key=key;self.delete('all')
         caption_width=max(int(self.tk.call('font','measure',(T.FONT,11,'bold'),tr(name))) for name in self.names)
         numbers=not getattr(self,'compact_indices',False) and w>=57*s+caption_width+40*s
-        for y,text in captions:self.create_text(19*s,y+self.CAPTION*s-7*s,text=tr(text),anchor='sw',fill=T.MUTED,font=(T.FONT,9))
+        for y,text in captions:self.create_text(12*s,y+self.CAPTION*s-7*s,text=tr(text),anchor='sw',fill=T.MUTED,font=(T.FONT,9))
         if rule is not None:self.create_line(12*s,rule,w-12*s,rule,fill=T.EDGE)
-        self.highlight=rounded(self,0,top+inset,w-1,row-2*inset,8*s,fill=T.SELECT,outline=T.MARK)
-        self.marker=rounded(self,0,top+(row-22*s)/2,3*s,22*s*self.marker_amount,1*s,fill=T.ACCENT,outline='')
+        self.highlight=rounded(self,0,top+inset,w-1,row-2*inset,RADIUS.control*s,fill=blend(T.RAIL,T.SELECT,self.marker_amount),outline="")
         for i,name in enumerate(self.names):
             box_top,box=self.boxes[i];y=box_top+box/2;color=T.FG if i==self.selected else T.MUTED
             if i==self.hovered and i!=self.selected:
                 rounded(self,4*s,box_top+inset+1*s,w-9*s,box-2*inset-2*s,8*s,fill=T.HOVER,outline='');color=T.FG
             kind=GLYPHS.get(name,i)
-            symbol(self,kind,19*s,y-10*s,s,T.ACCENT if i==self.selected else color)
-            self.create_text(57*s,y,text=tr(name),anchor='w',fill=color,font=(T.FONT,11,'bold' if i==self.selected else 'normal'))
+            symbol(self,kind,13*s,y-8*s,s*.78,T.ACCENT if i==self.selected else color)
+            self.create_text(44*s,y,text=tr(name),anchor='w',fill=color,font=(T.FONT,FONT.body,'bold' if i==self.selected else 'normal'))
             if numbers:self.create_text(w-12*s,y,text=f'{i + 1:02}',anchor='e',fill=T.ACCENT if i==self.selected else T.MUTED,font=(T.MONO,8))
             if i==0 and getattr(self,'live',False):
                 # A small recording dot on the run entry, readable from any page.
@@ -135,13 +135,13 @@ class Shell:
         self.page_ids=tuple(page_ids) if page_ids is not None else tuple(range(len(names)))
         self.root=root;self.s=s=scale(root);self.compact=False
         self.brand_font=tkfont.Font(root,family=T.LATIN,size=23,weight='bold')
-        self.rail_width=max(round(252*s),max(self.brand_font.measure('Stintrix'),*(tkfont.Font(root,family=T.FONT,size=11,weight='bold').measure(tr(name)) for name in names))+round(100*s))
+        self.rail_width=max(round(SIZE.rail*s),max(self.brand_font.measure('Stintrix'),*(tkfont.Font(root,family=T.FONT,size=11,weight='bold').measure(tr(name)) for name in names))+round(100*s))
         available_w=max(800,root.winfo_screenwidth()-round(70*s));available_h=max(600,root.winfo_screenheight()-round(100*s))
         if not getattr(root,'_stintrix_shell_sized',False):
             root.geometry(f'{min(round(1240*s),available_w)}x{min(round(850*s),available_h)}');root._stintrix_shell_sized=True
-        root.minsize(min(round(1060*s),available_w),min(round(700*s),available_h))
+        root.minsize(min(round(SIZE.sidebar_min*s),available_w),min(round(680*s),available_h))
         self.side=side=tk.Frame(root,bg=T.RAIL,width=self.rail_width);side.pack(side='left',fill='y');side.pack_propagate(False)
-        self.brand=tk.Canvas(side,bg=T.RAIL,highlightthickness=0,height=round(130*s));self.brand.pack(fill='x',padx=round(25*s),pady=(round(22*s),round(4*s)))
+        self.brand=tk.Canvas(side,bg=T.RAIL,highlightthickness=0,height=round(108*s));self.brand.pack(fill='x',padx=round(SPACE.lg*s),pady=(round(SPACE.xl*s),round(SPACE.xs*s)))
         self.brand.bind('<Configure>',self.paint_brand)
         self.logo=None;self.logo_source=None;self.logo_width=None;self.context=None
         self.brand.bind('<Destroy>',self.release_brand,add='+')
@@ -182,18 +182,26 @@ class Shell:
         # only the privacy promise under the global toggles.
         Label(foot,text='●  LOCAL & PRIVATE',bg=T.RAIL,fg=T.ACCENT,font=(T.LATIN,9,'bold'),anchor='w').pack(fill='x',padx=round(9*s))
         self.footer=foot
-        self.navigation=Navigation(side,names,lambda index:command(self.page_ids[index]),self.page_ids)
+        def navigate(index):
+            self.hide_sidebar()
+            command(self.page_ids[index])
+        self.navigation=Navigation(side,names,navigate,self.page_ids)
         self.navigation.pack(fill='both',expand=True,padx=round(16*s))
         side.bind('<Configure>',self.layout_sidebar)
-        self.main=main=tk.Frame(root,bg=T.BG);main.pack(side='left',fill='both',expand=True,padx=round(28*s),pady=(round(22*s),round(14*s)))
+        self.main=main=tk.Frame(root,bg=T.BG);main.pack(side='left',fill='both',expand=True,padx=round(SPACE.xxl*s),pady=(round(SPACE.xl*s),round(SPACE.md*s)))
         self.motion=Motion(main)
         head=tk.Frame(main,bg=T.BG);head.pack(fill='x',pady=(0,round(14*s)))
         top=tk.Frame(head,bg=T.BG);top.pack(fill='x')
         # Retained for compatibility only: the page title now heads this row.
         self.breadcrumb=Label(top,text='STINTRIX  /  CONTROL CENTER',font=(T.LATIN,9,'bold'),bg=T.BG,fg=T.ACCENT,anchor='w')
         # The title names the page; a muted line says what the page is for.
-        self.title=Label(top,font=(T.FONT,20,'bold'),bg=T.BG,fg=T.FG,anchor='w');self.title.pack(side='left',fill='x',expand=True)
-        self.subtitle=Label(head,font=(T.FONT,9),bg=T.BG,fg=T.MUTED,anchor='w');self.subtitle.pack(fill='x',pady=(round(3*s),0))
+        self.title=Label(top,font=(T.FONT,FONT.title,'bold'),bg=T.BG,fg=T.FG,anchor='w');self.title.pack(side='left',fill='x',expand=True)
+        self.narrow=False
+        self.sidebar_button=Pill(top,'☰',self.toggle_sidebar,44)
+        self.sidebar_button.configure(height=px(top,SIZE.compact))
+        self.outside_binding=root.bind('<ButtonPress-1>',self.dismiss_sidebar,add='+')
+        self.escape_binding=root.bind('<Escape>',lambda _:self.hide_sidebar(),add='+')
+        self.subtitle=Label(head,font=(T.FONT,FONT.caption),bg=T.BG,fg=T.MUTED,anchor='w');self.subtitle.pack(fill='x',pady=(round(3*s),0))
         self.subtitle.bind('<Configure>',lambda e:self.subtitle.configure(wraplength=e.width))
         footer=tk.Frame(main,bg=T.BG);footer.pack(side='bottom',fill='x',pady=(round(12*s),0))
         self.status_feedback=StatusFeedback(footer,status);self.status_feedback.pack(side='left',fill='x',expand=True)
@@ -210,6 +218,7 @@ class Shell:
         # document, visible wherever the reader has scrolled.
         self.tray_host=tk.Frame(self.stage,bg=T.BG)
         self.width_binding=root.bind('<Configure>',self.layout_width,add='+')
+        self.main.bind('<Map>',lambda _:self.adapt(self.root.winfo_width()),add='+')
         viewport=tk.Frame(self.stage,bg=T.BG);viewport.pack(fill='both',expand=True)
         self.scroll=tk.Canvas(viewport,bg=T.BG,highlightthickness=0)
         self.scroller=SmoothScroll(self.scroll,lambda:self.scroll.canvasy(0),
@@ -247,7 +256,7 @@ class Shell:
         self.context=widget;self.paint_brand()
     def paint_brand(self,_=None):
         c=self.brand;s=self.s;c.delete('all')
-        width=c.winfo_width();logo_height=round((52 if self.compact else 64)*s)
+        width=c.winfo_width();logo_height=round((36 if self.compact else 48)*s)
         if self.logo_source is not None and width>1 and (width,logo_height)!=self.logo_width:
             from PIL import ImageOps,ImageTk
             self.logo=ImageTk.PhotoImage(ImageOps.contain(self.logo_source,(max(1,width),logo_height)),master=self.root);self.logo_width=(width,logo_height)
@@ -256,7 +265,7 @@ class Shell:
         context=self.context if self.context is not None and self.context.winfo_exists() else None
         if context is not None:
             # The switcher replaces the static game caption: one control, one name.
-            top=logo_height+round(10*s);c.create_window(0,top,anchor='nw',window=context,width=max(1,width))
+            top=logo_height+round(SPACE.md*s);c.create_window(0,top,anchor='nw',window=context,width=max(1,width))
             line=top+context.winfo_reqheight()+round(12*s)
         else:
             from app_config import SIMULATOR
@@ -264,22 +273,56 @@ class Shell:
             c.create_text(1*s,logo_height+18*s,text=GAMES[SIMULATOR].upper(),font=(T.LATIN,9,'bold'),fill=T.MUTED,anchor='w')
             line=logo_height+34*s
         right=c.winfo_width()
-        c.create_line(0,line,right,line,fill=T.EDGE);c.create_line(0,line,44*s,line,fill=T.ACCENT,width=2*s)
+        c.create_line(0,line,right,line,fill=T.EDGE)
         height=round(line+2*s)
         if int(c.cget('height'))!=height:c.configure(height=height)
     def scrollbar(self,*args):
         self.scroller.cancel();self.scroll.yview(*args)
     def detach(self):
-        if getattr(self,'width_binding',None):self.root.unbind('<Configure>',self.width_binding);self.width_binding=None
+        for key,seq in (('width_binding','<Configure>'),('outside_binding','<ButtonPress-1>'),('escape_binding','<Escape>')):
+            token=getattr(self,key,None)
+            if token:self.root.unbind(seq,token);setattr(self,key,None)
+
+    def hide_sidebar(self):
+        if self.narrow and self.side.winfo_manager()=='place':
+            self.side.place_forget()
+            self.sidebar_button.focus_set()
+
+    def dismiss_sidebar(self,event):
+        if self.narrow and self.side.winfo_manager()=='place' and event.x_root>=self.side.winfo_rootx()+self.side.winfo_width():
+            self.hide_sidebar()
+
+    def toggle_sidebar(self):
+        if not self.narrow:return
+        if self.side.winfo_manager()=='place':return self.hide_sidebar()
+        self.side.place(x=0,y=0,width=self.rail_width,relheight=1)
+        self.side.lift()
+        self.navigation.focus_set()
 
     def layout_width(self,event):
-        if event.widget is not self.root or not self.side.winfo_exists():return
+        if event.widget is self.root and self.side.winfo_exists():self.adapt(event.width)
+
+    def adapt(self,width):
+        if width<=1:return
+        narrow=width<GRID.desktop*self.s
+        if self.narrow!=narrow:
+            if narrow:
+                self.side.pack_forget()
+                self.sidebar_button.pack(side='left',before=self.title,padx=(0,px(self.title,SPACE.md)))
+                self.main.pack_configure(padx=px(self.main,SPACE.lg))
+            else:
+                self.side.place_forget()
+                self.side.pack(side='left',fill='y',before=self.main)
+                self.sidebar_button.pack_forget()
+                self.main.pack_configure(padx=px(self.main,SPACE.xxl))
+            self.narrow=narrow
+        if narrow:return
         import i18n
         compact_width=260 if i18n.language=='en' else 200
-        dense=event.width<1160*self.s
+        dense=width<1160*self.s
         if getattr(self.navigation,'compact_indices',False)!=dense:
             self.navigation.compact_indices=dense;self.navigation.paint_key=None;self.navigation.paint()
-        target=min(self.rail_width,round(compact_width*self.s)) if event.width<1160*self.s else self.rail_width
+        target=min(self.rail_width,round(compact_width*self.s)) if width<1160*self.s else self.rail_width
         if int(self.side.cget('width'))!=target:
             self.side.configure(width=target)
             for label in self.footer.winfo_children():
@@ -318,6 +361,6 @@ class Shell:
         return self.surface.reveal(token)
     def select(self,index):
         index=self.page_ids.index(index)
-        self.navigation.select(index);self.breadcrumb.configure(text=f'STINTRIX  / 0{index + 1}')
+        self.hide_sidebar();self.navigation.select(index);self.breadcrumb.configure(text=f'STINTRIX  / 0{index + 1}')
         self.scroll.coords(self.item,0,0)
         self.title.configure(fg=T.FG)

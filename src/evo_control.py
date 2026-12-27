@@ -102,6 +102,7 @@ def toolbar(app):
         app.review_actions[key]=app.button(host,label,lambda n=name:app.report(n),False,88,compact=True)
     app.review_actions['compare']=app.button(host,'圈 A / 圈 B',lambda:app.compare_sessions() if len(app.tree.selection())>2 else app.selected_laps(),False,100,compact=True)
     from control_delete import remove
+    from control_retention import slim,ready as slim_ready
     from control_danger import Danger
     from control_list_context import install as context_menu
     from control_action_menu import ActionMenu,MenuAction
@@ -120,7 +121,7 @@ def toolbar(app):
             lambda:2<=count()<=6 and offline_ready(app) and all(app.items[int(i)].get('fastest_file') for i in app.tree.selection()),
             '选择 2–6 场同布局赛事，直接比较各场最快有效圈',visible=lambda:2<=count()<=6),
         MenuAction('fastest','查看最快圈',lambda:app.report('fastest_lap.html'),'查看与对比',single,visible=single),
-        MenuAction('folder','打开赛事目录',lambda:app.with_selection(lambda v:open_directory(app,v[0])),'查看与对比',single,visible=single),
+        MenuAction('folder','赛事目录',lambda:app.with_selection(lambda v:open_directory(app,v[0])),'查看与对比',single,visible=single),
         MenuAction('multi-reopen','打开上次多圈对比',lambda:open_multi(app),'最近对比',lambda:last_multi(app) is not None,'打开已生成的文件，保留当前选择与 A/B 记忆'),
         MenuAction('note','收藏与标签',lambda:app.with_selection(lambda v:edit_note(app,v[0],app.refresh)),'整理与管理',single,visible=single),
         MenuAction('mode','更正参赛方式',lambda:app.with_selection(lambda v:edit_mode(app,v,app.refresh),None),'整理与管理',
@@ -129,6 +130,7 @@ def toolbar(app):
         MenuAction('reports','报告任务与分步重试',lambda:app.with_selection(lambda items:reports(app,[item['folder'] for item in items]),None),'整理与管理',chosen),
         MenuAction('fastest-csv','导出最快圈 CSV（可多选）',lambda:app.with_selection(lambda items:fastest_csv(app,items),None),'整理与管理',lambda:chosen() and offline_ready(app)),
         MenuAction('export','导出赛事包',app.export_package,'整理与管理',chosen),
+        MenuAction('slim','赛事包瘦身',lambda:slim(app),'整理与管理',lambda:chosen() and slim_ready(app),'仅保留两张报告图片及有效最快圈；先预览并确认',True),
         MenuAction('import','导入赛事包',app.import_package,'整理与管理'),
         MenuAction('refresh','刷新记录',app.refresh,'整理与管理'),
         MenuAction('copy-cell','复制此单元格',lambda:app.tree.copy_cell(),'复制',chosen,visible=chosen),

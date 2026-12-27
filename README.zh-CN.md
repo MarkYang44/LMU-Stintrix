@@ -9,7 +9,7 @@
 
 面向 **Le Mans Ultimate** 与 **Assetto Corsa EVO** 的本地遥测 HUD 与圈速分析工具。
 
-在控制中心选择 **LMU** 或 **AC EVO**，共用工业风界面、输入 HUD、快捷键、保存与无损归档；两款游戏的赛事、设置与个人纪录分别保存和显示。[适配范围与切换说明](docs/SIMULATORS.md)
+在左上角标志下方选择 **LMU** 或 **AC EVO**。可以在 Windows 上记录和复盘，也可以将赛事导入 Mac 离线分析。两款游戏的赛事、设置与个人纪录分别保存。[适配范围与切换说明](docs/SIMULATORS.md)
 
 驾驶时看清油刹与转向，赛后比较制动、给油与圈速变化，持续记录自己的进步。
 
@@ -18,19 +18,19 @@
 ![macOS arm64](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-555555)
 [![MIT License](https://img.shields.io/badge/license-MIT-668B28)](LICENSE)
 
-**[下载 Windows x64 · v0.4.4](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.4/LMU-Stintrix-v0.4.4-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.4/LMU-Stintrix-v0.4.4-macos-arm64.dmg) · [Mac 使用说明](docs/MACOS.md) · [其他版本](https://github.com/MarkYang44/LMU-Stintrix/releases/latest)
+**[下载 Windows x64 · v0.4.11](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) · [Mac 使用说明](docs/MACOS.md) · [其他版本](https://github.com/MarkYang44/LMU-Stintrix/releases)
 
 ## 项目简介
 
-**macOS 离线版：** Apple Silicon Mac 可导入 Windows Stintrix 单场文件夹、ZIP / 7z 赛事包和 LMU 遥测，复用赛事分析、圈速对比、曲线、报告与个人纪录。原生 `.app` 延续工业风，移除采集、HUD 和游戏连接入口，数据独立保存在应用之外。[Mac 安装、兼容与构建说明](docs/MACOS.md) · [macOS 正式版](https://github.com/MarkYang44/LMU-Stintrix/releases/tag/v0.4.4)。Windows 保留全部实时功能。Mac 构建默认临时签名，Developer ID 公证属于后续分发步骤。
+**Windows 版**直接读取所选游戏的共享内存，不注入 DLL、不修改游戏文件。驾驶时通过 HUD 查看实时输入，程序自动记录圈速，赛后可打开报告复盘。
 
-Stintrix 把实时输入反馈、自动记录和赛后分析放在同一个桌面应用里。查看同一布局的完整圈，比较输入与圈速差异，再结合个人纪录回顾练习效果。
+**macOS 离线版**支持在 Apple Silicon Mac 上导入 Windows 单场赛事文件夹、ZIP / 7z 赛事包和 LMU 遥测。界面省去实时采集、HUD 与游戏连接入口，资料库独立保存在应用之外。[Mac 安装与兼容说明](docs/MACOS.md)
 
-程序直接读取所选游戏的共享内存，不注入 DLL、不修改游戏文件。菜单支持简体中文和 English，可切换深浅主题；记录与报告默认保存在本机。可用分析取决于游戏接口和实际记录的通道。
+两端共用亮黄色工业风控制中心、圈速对比、报告与个人纪录，支持简体中文和 English，可切换深浅主题。可用分析取决于游戏接口和实际记录的通道。
 
 ## 界面预览
 
-以下为 v0.4.4 按 100% 界面缩放采集的真实 LMU 程序窗口，使用生成的示例赛事与内置 DEMO，不代表真实驾驶成绩；纯净 HUD 采用无语言文字的图形显示。[截图来源与采集说明](docs/screenshots/README.md)。
+以下为 v0.4.11 按 100% 界面缩放采集的真实 LMU 程序窗口，使用生成的示例赛事与内置 DEMO，不代表真实驾驶成绩；纯净 HUD 采用无语言文字的图形显示。[截图来源与采集说明](docs/screenshots/README.md)。
 
 <table>
   <tr>
@@ -59,12 +59,14 @@ Stintrix 把实时输入反馈、自动记录和赛后分析放在同一个桌�
 - 排位／计时赛与正赛自动记录，练习赛录制可按需开启，EVO 同时支持按需记录巡航。
 - 无损保存遥测，支持 CSV 导出、赛事搜索与 ZIP / 7z 赛事包。
 - 后台报告显示分步状态，失败任务可重试；EVO 在停止采集后处理报告与压缩，减少驾驶期间的后台负载。
-- 支持批量更正线上／线下分类，原始赛事保留；赛事菜单提供来源目录、全选与清除选择入口。两款游戏的赛事页顶部均提供红色“删除选中记录”按钮，执行前确认所选整场记录。
+- 支持批量更正线上／线下分类，保留原始记录。选中一场后，点击**赛事复盘 → 更多操作 → 赛事目录**即可打开本机文件夹。两款游戏均提供红色“删除选中记录”按钮，执行前会要求确认。
+- 需要释放空间时，建议先导出完整备份，再用**更多操作 → 赛事包瘦身**预览可节省的空间。确认后仅保留圈速单、比赛日志两张 PNG 和经验证的最快有效圈原精度数据。没有有效圈时只留两张图片，目录内其余文件将永久删除。
 
 ### 比较两圈，找到差异
 
-- 选择同一赛道布局的有效完整圈，支持同场或跨场对比。
-- LMU 按距离对齐输入、速度和累计时间差，并显示已记录的行驶轨迹；EVO 提供完整输入曲线与游戏整圈时间差，支持缩放、平移和原始样本读数。
+- LMU 勾选三场及以上赛事后，打开**圈 A / 圈 B**，分别指定两边的赛事与有效圈。也可比较同一场的两个圈。斯帕与斯帕耐力布局的同路线记录在布局、长度匹配时可直接对比。
+- LMU 按距离对齐输入、速度和累计时间差，并显示已记录的行驶轨迹。切换基准后，每圈的字母与线型保持不变。点按曲线或用方向键查看读数，按 **+ / −** 缩放，按 **Home** 复位。[圈速对比说明](docs/USAGE.md)
+- EVO 提供完整输入曲线与游戏整圈时间差，支持缩放、平移和原始样本读数。
 - 可直接比较已保存的最快有效圈，EVO 支持同布局 2–6 场，选中 3–6 场时顶部主按钮直接切换为跨场对比；A/B 重开保留上次赛道、赛事和圈号，两款游戏分别记忆，并重新核对当前有效圈。本次运行生成的 EVO 多圈结果可单独重开，保留 A/B 记忆。
 - EVO 圈速总览显示有效圈数、最快圈、中位数与波动，支持单圈查看、A/B 及 3–6 圈叠加。选中一圈有效圈可直接与本场最快圈对比，即使最快圈被当前筛选隐藏。多选可即时查看所选可用圈的均速、最快／最慢与波动，未作条件校正。混合选择可一键“保留所选可用圈”，再继续对比或导出。可批量导出最多六圈完整遥测 CSV，或按当前筛选、排序导出圈速清单。个人纪录／履历可直达，双击或 Enter 操作所选圈；按需节奏图定位来源圈，连续圈段可预览并选择最快 3／5 圈，遇缺圈及采样断开即中断。
 
@@ -81,7 +83,8 @@ Stintrix 把实时输入反馈、自动记录和赛后分析放在同一个桌�
 - 两款游戏均支持个人最快圈与纪录履历：LMU 按布局／车辆组别区分，EVO 按布局／具体车型区分。
 - EVO 纪录详情只显示已有数据，省去未知占位与重复车型名；宽窗口并排展示车辆／赛道照片，窄窗口自动纵排，下接输入曲线。
 - 生成圈速单、比赛日志与个人战绩卡；LMU 另支持已确认的同组领奖台和游戏结果 XML 只读关联。
-- EVO 车型图库支持品牌／类别筛选与双车并排比较，保留已选车型和浏览位置；赛道卡展示已核实布局与可用官方线路图，图片可按需下载到本机。
+- LMU 赛道指南与车型图鉴收录 20 条赛道、36 台车型，包括印第安纳波利斯、沃金谷、IC 组 Garage 56 Camaro 和四台 GTE 赛车。
+- EVO 车型图库支持品牌／类别筛选与双车并排比较，保留已选车型和浏览位置。赛道卡展示已核实布局与可用官方线路图，图片可按需下载到本机。
 
 ### 从视频回看油刹 · 实验功能
 
@@ -90,11 +93,17 @@ Stintrix 把实时输入反馈、自动记录和赛后分析放在同一个桌�
 
 ## 下载安装
 
-1. [直接下载 Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.4/LMU-Stintrix-v0.4.4-windows-x64.zip)，或浏览[其他 Release](https://github.com/MarkYang44/LMU-Stintrix/releases/latest)。
+**Mac** · 下载 [Apple Silicon DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) 或 [应用 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.zip)，将 **LMU-Stintrix.app** 拖入“应用程序”。当前版本使用临时签名，未经 Apple 公证，首次打开请参阅 [Mac 使用说明](docs/MACOS.md)。
+
+**Windows**
+
+1. [直接下载 Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip)。
 2. 将整个压缩包解压到可写文件夹。
 3. 双击 **`LMU-Stintrix.exe`**。
 
-无需安装 Python。请保留 EXE 旁的 `_internal`，移动程序时一起移动整个文件夹；更新时保留自己的 `data/` 和设置。
+请保留 EXE 旁的 `_internal`，移动程序时一起移动整个文件夹。更新时保留自己的 `data/` 和设置。
+
+两个平台均无需安装 Python，可使用 [SHA256SUMS.txt](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/SHA256SUMS.txt) 核对下载文件。
 
 <details>
 <summary>从源码运行</summary>
@@ -107,7 +116,11 @@ Stintrix 把实时输入反馈、自动记录和赛后分析放在同一个桌�
 
 ## 快速开始
 
-1. 打开 Stintrix，在左上角标志下方选择 **LMU** 或 **AC EVO**；LMU 需在游戏中开启 **Settings → Gameplay → Enable Plugins**。
+**Mac** · 选择对应游戏，在**赛事复盘**中导入 Windows 赛事包或文件夹，打开赛事查看圈速，或选取两圈进行对比。
+
+**Windows**
+
+1. 打开 Stintrix，在左上角标志下方选择 **LMU** 或 **AC EVO**。LMU 需在游戏中开启 **Settings → Gameplay → Enable Plugins**。
 2. 点击**启动记录**；侧栏底部的 **中文 / EN** 可切换菜单语言。
 3. 使用窗口或无边框窗口模式进入赛道。
 4. 驾驶排位／计时赛或正赛，收到支持的驾驶数据后自动录制。练习赛默认不记录，可在**设置**中开启。
@@ -117,7 +130,7 @@ Stintrix 把实时输入反馈、自动记录和赛后分析放在同一个桌�
 
 ## 兼容性与数据来源
 
-- **目标平台：**Windows 10 / 11 x64；构建与验证环境为 Windows x64、Python 3.13，运行游戏还需满足对应游戏自身的系统要求。
+- **适用平台** · Windows 10 / 11 x64 支持实时记录和分析，搭载 Apple Silicon 的 macOS 13 及以上版本支持离线分析。Windows 上运行游戏还需满足对应游戏的系统要求。
 - **LMU 实时数据：**通过随附的 [pyLMUSharedMemory SDK](THIRD_PARTY_NOTICES.md#pylmusharedmemory) 读取原生 `LMU_Data` 共享内存。
 - **EVO 实时数据：**只读连接 `Local\acevo_pmf_*` 共享内存，物理与仪表输入分别保留；接口缺少的时钟、条件和成绩留空。
 - **历史数据：**两款游戏分别保存 Stintrix 记录与赛事包；原生 `.duckdb`、游戏结果 XML 导入属于 LMU 功能，另一游戏的赛事包需切换模式后导入。
@@ -133,7 +146,7 @@ EVO 个人纪录与 A/B 对比只使用已观测到完整有效边界、带游�
 
 ## 数据与隐私
 
-遥测保存在自己的电脑上，报告在本地生成，没有自动上传遥测的行为。导出文件可能包含车手姓名与日期，分享前请自行检查。详见[隐私与迁移](docs/PRIVACY.md)。
+报告在本地生成，程序不会自动上传遥测。分享导出文件前请检查姓名和日期。LMU 新保存的对比页只包含图中各圈，始终保留基准圈。文件仍含完整样本、车手、车辆与时间，请核对勾选范围。旧页面请从原始记录重新生成后再分享。详见[隐私与迁移](docs/PRIVACY.md)。
 
 ## 使用文档
 

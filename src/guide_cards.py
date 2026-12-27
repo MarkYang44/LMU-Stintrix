@@ -2,6 +2,7 @@
 import tkinter as tk
 from pathlib import Path
 from control_theme import T
+from design_tokens import GRID, SPACE
 from control_widgets import GlassCard,px
 from paths import ASSETS
 from i18n import tr
@@ -23,9 +24,13 @@ def diagram_image(original,foreground):
 
 
 class Picture(ImageSurface):
-    """Decode only visible images, release on scroll-away; no global image cache."""
+    """Decode visible artwork and fit photos to their natural aspect ratio."""
+    MAX_WIDTH=1200
+    MAX_PHOTO_HEIGHT=675
     def __init__(self,parent,center,item,artwork=None):
-        super().__init__(parent,height=210)
+        self.diagram=bool(item.get('diagram'))
+        self.photo_ratio=9/16
+        super().__init__(parent,height=210,fixed_viewport=self.diagram)
         self.center=center;self.item=item;self.artwork=artwork;self.photo=None;self.size=None;self.job=None;self.error='';self.loading=None;self.revision=0
         self.pack(fill='x',pady=(0,px(parent,16)))
         self.bind('<Configure>',self.changed);self.bind('<Destroy>',self.dispose,add='+')
@@ -35,7 +40,9 @@ class Picture(ImageSurface):
 
     def view_changed(self,*args):self.changed()
     def picture_height(self,width):
-        return round(min(width*.7,px(self,240))) if self.item.get('diagram') else round(min(1200,width)*9/16)
+        width=min(self.MAX_WIDTH,width)
+        if self.diagram:return round(min(width*.7,px(self,240)))
+        return max(1,min(self.MAX_PHOTO_HEIGHT,round(width*self.photo_ratio)))
     def changed(self,_=None):
         width=self.winfo_width()
         if width>1:
@@ -63,17 +70,16 @@ class Picture(ImageSurface):
             except tk.TclError:pass
         self.job=None
         if not self.winfo_exists() or self.center.closing:return
-        width=max(1,min(1200,self.winfo_width()));height=max(1,self.picture_height(width))
-        # A smaller image on wide windows keeps the complete photograph visible.
         if self.winfo_width()<=1:return
+        width=min(self.MAX_WIDTH,self.winfo_width());height=max(1,self.picture_height(width))
+        size=(width,height) if self.diagram else width
         if int(self.cget('height'))!=height:self.configure(height=height)
         top=self.winfo_rooty();viewport=self.center.scroll
         visible=self.winfo_ismapped() and top+height>=viewport.winfo_rooty()-80 and top<=viewport.winfo_rooty()+viewport.winfo_height()+80
         if not visible:
             if self.photo is not None:self.itemconfigure(self.bitmap,state='hidden');self.photo=None;self.image=None;self.size=None
             return
-        if self.size==(width,height):return
-        if self.loading==(width,height):return
+        if self.size==size or self.loading==size:return
         if self.artwork:
             path,bounds=self.artwork
         elif self.item.get('local_image'):
@@ -82,22 +88,27 @@ class Picture(ImageSurface):
         else:
             path=(ASSETS/'guide'/self.item['image']).resolve()
             if not path.is_relative_to((ASSETS/'guide/media').resolve()):self.error='Invalid guide image path';return
-        self.revision+=1;revision=self.revision;self.loading=(width,height)
-        tint=T.FG
+        self.revision+=1;revision=self.revision;self.loading=size
+        tint=T.FG;diagram=self.diagram;tint_diagram=self.item.get('diagram_tint',True)
+        crop=bounds if self.artwork else (0,0,1,1)
+        max_photo_height=self.MAX_PHOTO_HEIGHT
         self.itemconfigure(self.hint,text=tr('正在加载图片…'),state='normal')
         def decode():
             from PIL import Image,WebPImagePlugin
             with Image.open(path,formats=['WEBP','JPEG','PNG']) as original:
-                if self.artwork and bounds!=(0,0,1,1):
-                    box=tuple(round(value*axis) for value,axis in zip(bounds,original.size*2))
-                    with original.crop(box) as cropped:
-                        cropped.thumbnail((width,height),Image.Resampling.LANCZOS)
-                        return cropped.copy()
-                original.thumbnail((width,height),Image.Resampling.LANCZOS)
-                if self.item.get('diagram') and self.item.get('diagram_tint',True):
-                    return diagram_image(original,tint)
-                return original.copy()
-        def ready(image,error):
+                if diagram:
+                    original.thumbnail((width,height),Image.Resampling.LANCZOS)
+                    return (diagram_image(original,tint) if tint_diagram else original.copy()),None
+                box=tuple(round(value*axis) for value,axis in zip(crop,original.size*2))
+                with original.crop(box) as photo:
+                    ratio=photo.height/photo.width
+                    photo_width=width
+                    photo_height=max(1,round(width*ratio))
+                    if photo_height>max_photo_height:
+                        photo_height=max_photo_height
+                        photo_width=max(1,round(photo_height/ratio))
+                    return photo.resize((photo_width,photo_height),Image.Resampling.LANCZOS),ratio
+        def ready(result,error):
             if not self.winfo_exists() or revision!=self.revision:return
             self.loading=None
             if error:
@@ -105,7 +116,11 @@ class Picture(ImageSurface):
             if not self.winfo_ismapped():return
             top=self.winfo_rooty();viewport=self.center.scroll
             if top+height<viewport.winfo_rooty()-80 or top>viewport.winfo_rooty()+viewport.winfo_height()+80:return
-            self.error='';self.size=(width,height);self.show(image)
+            image,ratio=result
+            if ratio is not None:
+                self.photo_ratio=ratio
+                self.configure(height=image.height)
+            self.error='';self.size=size;self.show(image,animate=diagram)
         self.center.run_background(decode,ready)
 
 
@@ -117,14 +132,14 @@ class Split(tk.Frame):
         self.media=tk.Frame(self,bg=background);self.info=tk.Frame(self,bg=background);self.wide=None
         self.pack(fill='x');self.bind('<Configure>',self.layout);self.layout()
     def layout(self,_=None):
-        wide=self.winfo_width()>=px(self,720)
+        wide=self.winfo_width()>=px(self,GRID.split)
         if wide==self.wide:return
         self.wide=wide
         for column,weight in enumerate(self.RATIO):
             self.columnconfigure(column,weight=weight if wide else int(column==0),uniform='split' if wide else '')
         if wide:
             self.media.grid(row=0,column=0,columnspan=1,sticky='new')
-            self.info.grid(row=0,column=1,columnspan=1,sticky='new',padx=(px(self,24),0))
+            self.info.grid(row=0,column=1,columnspan=1,sticky='new',padx=(px(self,SPACE.xxl),0))
         else:
             self.media.grid(row=0,column=0,columnspan=2,sticky='ew')
             self.info.grid(row=1,column=0,columnspan=2,sticky='ew',padx=0)
@@ -232,8 +247,8 @@ class Cards:
         self.practice(info,item)
         if rec:self.review(info,rec)
         row=self.actions(info,'cars',item,key)
-        if not rec:self.recommendations(body,item,row)
-        self.sources(body,[(tr('LMU 官方车型资料','Official LMU car page'),item['source_url']),(item['note']['source_name'],item['note']['source_url'])]+([(tr('推荐来源','Recommendation source'),url) for url in rec['review']['sources']] if rec else []),row)
+        if not rec and item['recommendations']:self.recommendations(body,item,row)
+        self.sources(body,[(tr('LMU 官方车型资料','Official LMU car page'),item['source_url']),(item['note']['source_name'],item['note']['source_url'])]+([(tr('图片来源','Image source'),item['image_source_page'])] if item.get('image_source_page') else [])+([(tr('推荐来源','Recommendation source'),url) for url in rec['review']['sources']] if rec else []),row)
         return body
     def recommendations(self,body,item,header=None):
         from track_names import display
@@ -259,6 +274,9 @@ class Cards:
         tr=self.library.tr;body=self.surface(parent,display(item['name'],self.library.language),self.library.text(item,'location')+' · '+item['length_km']+' km'+(' · DLC' if item['is_dlc'] else ''))
         split=Split(body);Picture(split.media,self.center,item);info=split.info
         for key,title in [('character',tr('赛道特性：','Circuit character: ')),('challenge',tr('主要挑战：','Challenge: ')),('advice',tr('驾驶建议：','Driving advice: '))]:self.text(info,title+self.library.text(item,key),11)
+        for layout in item.get('layouts',[]):
+            length=' · '+layout['length_km']+' km' if layout.get('length_km') else ''
+            self.text(info,self.library.text(layout,'name')+length,10,T.MUTED)
         self.practice(info,item);row=self.actions(info,'tracks',item)
         holder=tk.Frame(body,bg=T.CARD);flag='track:'+item['slug']
         def recommendations(animate=True):
@@ -268,7 +286,8 @@ class Cards:
                 for rec in recs:self.car(holder,self.library.data['cars'][rec['car_slug']],rec)
             self.expand(body,holder,animate);button.sync(True)
             if flag not in expanded:expanded.append(flag)
-        button=self.disclosure(row,tr('车型建议','Car picks'),len(recs),recommendations,False)
-        if flag in self.page.state['expanded']:recommendations(False)
+        if recs:
+            button=self.disclosure(row,tr('车型建议','Car picks'),len(recs),recommendations,False)
+            if flag in self.page.state['expanded']:recommendations(False)
         self.sources(body,[(tr('LMU 官方赛道资料','Official LMU circuit page'),item['source_url']),(item['note']['source_name'],item['note']['source_url'])],row)
         return body

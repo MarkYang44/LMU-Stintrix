@@ -14,7 +14,8 @@ def remove(root,key):
     for path in (source,source.parent):
         if path.is_symlink() or path.is_junction():raise ValueError('记录路径无效')
     if (folder/'.storage_compression.pending').exists():raise ValueError('该赛事正在压缩，请稍后重试')
-    meta=json.loads((folder/'session.json').read_text(encoding='utf-8-sig'))
+    from race_model import read_json
+    meta=read_json(folder/'session.json',None)
     if not isinstance(meta,dict):raise ValueError('比赛信息无效')
     if meta.get('status') in ('recording','write_error'):raise ValueError('请等记录完整保存后再操作')
     # No links are followed, and every resolved path stays in this exact session.
@@ -32,7 +33,13 @@ def remove(root,key):
                     if name.replace(chr(92),'/').casefold()==relative.as_posix().casefold():notes.pop(name)
                 if notes==loaded:notes=None
         except (OSError,ValueError):pass
+    from session_retention import retained,location,files_snapshot
+    slim=retained(folder)
+    if slim:
+        _,store=location(folder)
+        files_snapshot(store)
     shutil.rmtree(folder)
+    if slim:shutil.rmtree(store)
     warning=''
     if notes is not None:
         try:atomic_json(notes_path,notes)

@@ -159,6 +159,10 @@ def extract_best(csv_path,on_candidate=None,include_flagged=False,retain_best=Tr
         tolerance = max(.05,min(1.5,cadence*1.5))
         if duration<=0 or end>next_row['session_time_s']+.1:
             reason = 'timing reset'
+        elif int(next_row['lap'])>int(group[-1]['lap'])+1:
+            # A timer reset can occur before the finish line while returning to
+            # the garage. Near-full distance alone cannot prove a completed lap.
+            reason = 'missing lap boundary'
         elif not seen_boundary and (not timer or abs(group[0]['session_time_s']-start)>tolerance):
             reason = 'start of lap missing'
         elif len(group)<3 or not positive or nonmonotonic:
@@ -308,6 +312,7 @@ def trajectory_data(best, data):
 
 def write_compare(path, template, laps=(), status=None,reference_id=None,view_state=None,local=False):
     import reporting
+    from lap_identity import LMU_LAYOUT_RULES
     value = dict(laps=list(laps),status=status)
     if reference_id is not None:value['reference_id']=reference_id
     if view_state:
@@ -316,6 +321,7 @@ def write_compare(path, template, laps=(), status=None,reference_id=None,view_st
     template = Path(template)
     from control_theme import web_script
     source = template.read_text(encoding='utf-8').replace('/*INTERFACE_THEME_JS*/',web_script(template.parent)).replace('/*LAP_DATA*/null','await StintrixData.jsonBlock("stintrix-laps")')
+    source = source.replace('/*LMU_LAYOUT_RULES*/null', json.dumps(LMU_LAYOUT_RULES))
     source = source.replace('/*DATA_VIEW_JS*/',reporting.script(template.parent))
     if '/*TRACK_VIEW_JS*/' in source:
         source = source.replace('/*TRACK_VIEW_JS*/',track_script(template.parent))
@@ -365,7 +371,9 @@ def library_laps(root, current=None):
 
 def finished_metadata(folder):
     folder = Path(folder)
-    metadata = json.loads((folder/'session.json').read_text(encoding='utf-8'))
+    from race_model import read_json
+    metadata=read_json(folder/'session.json',None)
+    if not isinstance(metadata,dict):raise ValueError('比赛信息无效')
     if metadata.get('status')=='recording':
         raise ValueError('Wait until this session has finished recording')
     if metadata.get('status')=='write_error':
@@ -507,7 +515,7 @@ def _select_laps(folder,numbers):
         if n not in selected:
             item=next((v for v in candidates if v['number']==n),None)
             reason={'start of lap missing':'缺少圈起点','end of lap missing':'缺少圈终点','telemetry gap':'遥测存在缺口',
-                'incomplete distance coverage':'距离覆盖不完整','timing reset':'计时重置',
+                'incomplete distance coverage':'距离覆盖不完整','timing reset':'计时重置','missing lap boundary':'圈号跳变，缺少完圈边界',
                 'insufficient or nonmonotonic samples':'采样不足或时间倒退','distance moved backwards or reset':'距离倒退或重置'}.get(item.get('exclusion') if item else '',error or '记录中没有该圈')
             raise ValueError(f'第 {n} 圈不是可提取的完整圈：{reason}')
     return metadata,selected

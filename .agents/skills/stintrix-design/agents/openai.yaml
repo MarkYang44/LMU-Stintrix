@@ -1,0 +1,6 @@
+interface:
+  display_name: "Stintrix 界面设计与验收"
+  short_description: "按苹果设计规范开发 Stintrix 页面并完成多尺寸截图复验"
+  default_prompt: "使用 $stintrix-design 阅读规范、实现页面、检查三档截图并修复布局问题。"
+policy:
+  allow_implicit_invocation: true

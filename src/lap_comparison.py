@@ -7,6 +7,11 @@ from lap_identity import same_layout
 
 
 def valid_laps(folder):
+    from session_retention import retained
+    slim=retained(folder)
+    if slim:
+        summary=slim['metadata']['fastest_lap_summary.json']
+        return [summary['lap']] if summary.get('status')=='saved' else []
     if finished_metadata(folder).get('simulator_id')=='ac_evo':
         from evo_comparison import valid_laps as evo_valid
         return evo_valid(folder)
@@ -63,6 +68,9 @@ def export_pair(root,selections,template):
     identities=[(Path(folder).resolve(),number) for folder,number in selections]
     if any(type(number) is not int or number<0 for _,number in identities):raise ValueError('请选择有效圈号')
     if identities[0]==identities[1]:raise ValueError('圈 A 和圈 B 必须选择不同圈')
+    from session_retention import retained,compare
+    if any(retained(folder) for folder,_ in identities):
+        return compare(root,identities,template)
     metadata=[finished_metadata(folder) for folder,_ in identities]
     from simulators import accepts
     if any(not accepts(root,meta) for meta in metadata):raise ValueError('只能对比当前游戏的赛事记录')

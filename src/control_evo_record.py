@@ -28,7 +28,7 @@ class Header(tk.Frame):
         gap=px(self,12)
         for i,host in enumerate(self.images):
             col=i%columns;pad=(round(gap*col/columns),round(gap*(columns-1-col)/columns))
-            host.grid(row=i//columns,column=col,sticky='nsew',padx=pad,pady=(0,px(self,8)))
+            host.grid(row=i//columns,column=col,sticky='new',padx=pad,pady=(0,px(self,8)))
 
     def show_vehicle(self,vehicle=''):
         for host in self.images:host.destroy()
@@ -39,8 +39,8 @@ class Header(tk.Frame):
         for kind,name,variant,title in (('cars',model,'','车辆照片'),('tracks',track,layout,'赛道照片')):
             entry=item(kind,name,variant,root=self.app.data_path)
             if not entry:continue
-            host=tk.Frame(self.art,bg=T.FIELD);self.images.append(host)
-            Label(host,text=title,bg=T.FIELD,fg=T.MUTED,font=(T.FONT,9),anchor='w').pack(fill='x',padx=10,pady=(7,3))
+            host=tk.Frame(self.art,bg=T.CARD);self.images.append(host)
+            Label(host,text=title,bg=T.CARD,fg=T.MUTED,font=(T.FONT,9),anchor='w').pack(fill='x',pady=(0,4))
             picture=Picture(host,self.app,entry);picture.configure(width=1);picture.pack_configure(pady=0)
             if kind=='cars':self.picture=picture
             else:self.track_picture=picture

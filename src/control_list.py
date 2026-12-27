@@ -7,6 +7,7 @@ from i18n import tr
 import math
 import tkinter as tk
 from control_theme import T
+from design_tokens import SIZE
 from tkinter import ttk,font as tkfont
 from control_motion import Motion,SmoothScroll,blend,keyboard_action
 from control_widgets import scale
@@ -15,7 +16,7 @@ from control_widgets import scale
 class SessionList(tk.Frame):
     def __init__(self,parent,columns,height=9,selectmode='browse',checkboxes=False,**_):
         super().__init__(parent,bg=T.CARD)
-        self.s=s=scale(parent);self.rowheight=44*s;self.columns=list(columns);self.multiple=selectmode=='extended'
+        self.s=s=scale(parent);self.rowheight=SIZE.row*s;self.columns=list(columns);self.multiple=selectmode=='extended'
         self.checkboxes=bool(checkboxes and self.multiple);self.gutter=32*s if self.checkboxes else 0
         self.widths={key:100*s for key in columns};self.minimum={key:60*s for key in columns}
         self.stretch=set();self.labels={key:key for key in columns};self.rows={};self.order=[];self.indices={}
@@ -36,6 +37,8 @@ class SessionList(tk.Frame):
         self.scroller=SmoothScroll(self.viewport,lambda:self.offset,self.limit,self.set_offset)
         self.viewport.bind('<Configure>',lambda _:self.schedule())
         self.viewport.bind('<MouseWheel>',self.wheel);self.viewport.bind('<Button-1>',self.click)
+        if self.multiple and self.tk.call('tk','windowingsystem')=='aqua':
+            self.viewport.bind('<Command-Button-1>',lambda event:self.click(event,extend=True))
         self.viewport.bind('<Motion>',self.hover);self.viewport.bind('<Leave>',lambda _:(self.set_hover(None),self.tooltip.hide()));self.hovered=None
         self.viewport.bind('<FocusIn>',lambda _:self.paint());self.viewport.bind('<FocusOut>',lambda _:(self.tooltip.hide(),self.paint()));self.header.bind('<Leave>',lambda _:self.tooltip.hide())
         for key in ('Up','Down','Home','End','Prior','Next'):
@@ -148,6 +151,11 @@ class SessionList(tk.Frame):
         width=max(1,self.viewport.winfo_width());total=sum(self.widths[k] for k in self.displaycolumns)+self.gutter;extra=max(0,width-total)
         stretching=self.stretch.intersection(self.displaycolumns)
         self.actual={key:self.widths[key]+(extra/len(stretching) if key in stretching else 0) for key in self.displaycolumns}
+        if total>width and self.widths==getattr(self,'flex_defaults',None):
+            floors=dict(date=132,track=135,layout=134,lap=100,time=78,mode=80,car=160,type=60,result=78)
+            room={k:max(0,v-max(self.minimum[k],floors.get(k,0)*self.s)) for k,v in self.actual.items()}
+            factor=min(1,(total-width)/max(1,sum(room.values())))
+            for k,available in room.items():self.actual[k]-=factor*available
         fixed=sum(self.actual[k] for k in self.frozen_columns if k in self.actual)
         maximum=max(1,(width-self.gutter)*.65)
         if fixed>maximum:
@@ -187,13 +195,13 @@ class SessionList(tk.Frame):
     def at(self,event):
         index=math.floor((event.y+self.offset)/self.rowheight)
         return self.order[index] if 0<=index<len(self.order) else None
-    def click(self,event):
+    def click(self,event,*,extend=False):
         self.tooltip.hide();cell=self.cell_at(event)
         if cell:self.focus_column=cell[1]
         self.viewport.focus_set();iid=self.at(event)
         if iid is None:return 'break'
         self.cursor=iid
-        self.choose(iid,bool(event.state&4) or (self.checkboxes and event.x<self.gutter),bool(event.state&1));return 'break'
+        self.choose(iid,extend or bool(event.state&4) or (self.checkboxes and event.x<self.gutter),bool(event.state&1));return 'break'
     def toggle_focused(self,event):
         if self.multiple and self.cursor in self.rows:self.choose(self.cursor,control=True)
         return 'break'

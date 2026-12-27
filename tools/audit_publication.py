@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-ROOT_FILES={'.gitignore','.gitattributes','README.md','README.zh-CN.md','LICENSE','THIRD_PARTY_NOTICES.md','VERSION',
+ROOT_FILES={'DESIGN.md','.gitignore','.gitattributes','README.md','README.zh-CN.md','LICENSE','THIRD_PARTY_NOTICES.md','VERSION',
     'requirements.txt','requirements-build.txt','requirements-lock.txt','Setup.cmd','Start.cmd','Start Clean.cmd','Start Clean Controls.cmd','Start Demo.cmd','Demo.cmd'}
 PRIVATE_PARTS={'data','logs','demologs','importedlogs','recoveredlogs','selectedlaps','videocurves','diagnostics','_local','_backup','_verification','__pycache__','.venv','vendor','runtime','racecomrenderer','_racecom','_report_history'}
 PRIVATE_NAMES={'_folder_import_receipt.json','recording_settings.json','recording_visibility.json','local_settings.json','settings.json','reference_settings.json','vehicle_settings.json','endurance_settings.json','last_native_import.json','session.json','recording_checkpoint.json','vehicle_checkpoint.json',
@@ -33,6 +33,7 @@ def git_command(*args):
 def allowed(name):
     path=PurePosixPath(name);parts=[p.casefold() for p in path.parts]
     if any(p in PRIVATE_PARTS for p in parts) or path.name.casefold() in PRIVATE_NAMES:return False
+    if name in {'.agents/skills/stintrix-design/SKILL.md', '.agents/skills/stintrix-design/agents/openai.yaml'}:return True
     if name in PUBLIC_ASSETS:return True
     if path.suffix.casefold() in DENIED_SUFFIXES or name.endswith('.lap.json'):return False
     if len(path.parts)==1:return name in ROOT_FILES

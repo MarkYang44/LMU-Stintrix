@@ -1,8 +1,8 @@
 # README screenshot provenance / 首页截图来源
 
-The English and Simplified Chinese READMEs use the same four views, in the same order. Captured from the **v0.4.4 LMU source UI** on Windows at 100 % interface scale; no UI mockups, generated interface artwork, or relabeled screenshots are used.
+The English and Simplified Chinese READMEs use the same four views, in the same order. Captured from the **v0.4.11 LMU source UI** on Windows at 100 % interface scale; no UI mockups, generated interface artwork, or relabeled screenshots are used.
 
-中英文首页使用相同的四组视图与展示顺序，来自 Windows 上运行的 **v0.4.4 LMU 源码界面**（100% 界面缩放）。没有生成界面、拼接控件或替换截图文字。
+中英文首页使用相同的四组视图与展示顺序，来自 Windows 上运行的 **v0.4.11 LMU 源码界面**（100% 界面缩放）。没有生成界面、拼接控件或替换截图文字。
 
 | File in `en/` and `zh-CN/` | Capture | Data source |
 | --- | --- | --- |

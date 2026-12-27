@@ -56,12 +56,17 @@ class Data(unittest.TestCase):
                     result=export_pair(root,identities,ASSETS/'compare.html')
                 page=Path(result['comparison']);receipt=page.with_suffix('.cache.json');previous=receipt.read_bytes()
                 outputs=[page,*[Path(item[k]) for item in result['exports'] for k in ('json','csv')]];before={p:p.read_bytes() for p in outputs};stamps={p:p.stat().st_mtime_ns for p in outputs}
-                with patch('lap_comparison.write_compare',side_effect=AssertionError('Legacy page was regenerated')),patch('evo_comparison.write_compare',side_effect=AssertionError('Legacy EVO page was regenerated')):
+                # v0.3.27 receipts predate the current lap validity rules. Only
+                # the originally audited selection revisions can reuse them.
+                self.assertIsNone(cache.View(root,identities,template,page).read())
+                target='lap_cache_versions.REVISION' if game=='lmu' else 'evo_laps.VERSION'
+                with patch(target,1 if game=='lmu' else 2),patch('lap_comparison.write_compare',side_effect=AssertionError('Legacy page was regenerated')),patch('evo_comparison.write_compare',side_effect=AssertionError('Legacy EVO page was regenerated')):
                     self.assertEqual(export_pair(root,identities,ASSETS/'compare.html'),result)
                 self.assertEqual(receipt.read_bytes(),previous)
                 for p,stamp in stamps.items():self.assertEqual(p.stat().st_mtime_ns,stamp)
                 value=json.loads(previous);value['signature']['app']='0.3.26';receipt.write_text(json.dumps(value),'utf-8')
-                view=cache.View(root,identities,template,page);self.assertIsNone(view.read())
+                with patch(target,1 if game=='lmu' else 2):
+                    view=cache.View(root,identities,template,page);self.assertIsNone(view.read())
                 # LMU fresh/cached numeric spelling can differ. Compare old/new
                 # rebuilds with identical cached inputs; hits above keep the
                 # original fresh page and every export byte untouched.
@@ -76,7 +81,6 @@ class Data(unittest.TestCase):
                     self.assertEqual(export_pair(root,identities,ASSETS/'compare.html'),result)
                 self.assertEqual(receipt.read_bytes(),modern)
                 with patch('comparison_cache.VIEW_REVISION',2):self.assertIsNone(cache.View(root,identities,template,page).read())
-                target='lap_cache_versions.REVISION' if game=='lmu' else 'evo_laps.VERSION'
                 with patch(target,99):self.assertIsNone(cache.View(root,identities,template,page).read())
                 value=json.loads(modern);value['result']['exports'][0]['number']=999;receipt.write_text(json.dumps(value),'utf-8');self.assertIsNone(cache.View(root,identities,template,page).read())
                 receipt.write_bytes(modern);s=(folder/'session.json').stat();os.utime(folder/'session.json',ns=(s.st_atime_ns,s.st_mtime_ns+1000000));self.assertIsNone(cache.View(root,identities,template,page).read())

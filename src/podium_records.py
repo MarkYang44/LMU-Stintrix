@@ -42,8 +42,10 @@ def index(root):
     modes=overlay(root)
     from session_groups import superseded
     hidden=superseded(root)
-    for category in CATEGORIES:
-        for path in (root/category).glob('*/session.json'):
+    from session_groups import folders
+    for category,source_folder in folders(root):
+        if category not in CATEGORIES:continue
+        for path in (source_folder/'session.json',):
             folder=path.parent.resolve()
             if folder in hidden:continue
             if not folder.is_relative_to(root):continue

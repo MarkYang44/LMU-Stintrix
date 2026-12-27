@@ -56,8 +56,10 @@ def save(root,folders,kind,only_unknown=False):
         modes={k:v for k,v in modes.items() if isinstance(v,dict)} if isinstance(modes,dict) else {}
         for key,entry in entries.items():modes[str((root/key.replace('\\','/')).resolve())]=dict(race_mode=entry['race_mode'],race_mode_manual=True)
         for key in keys:
-            path=root/key/'session.json';meta=read_object(path)
-            if not path.is_file() or not meta:raise ValueError('赛事已移动或删除，请刷新记录')
+            path=root/key/'session.json'
+            from session_retention import retained
+            meta=read_json(path,{}) if retained(path.parent) else read_object(path)
+            if not meta:raise ValueError('赛事已移动或删除，请刷新记录')
             from simulators import accepts
             if not accepts(root,meta):raise ValueError('只能更正当前游戏的赛事记录')
             if only_unknown and mode(annotate(meta,path.parent,modes))!='unknown':continue

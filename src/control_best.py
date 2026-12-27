@@ -40,7 +40,7 @@ class BestPage(RecordPage):
     def __init__(self,app):
         body=app.card('',compact=True);super().__init__(app,'best',body)
         self.identity=lambda e:(str(e['folder']),e['lap']['number'],e['identity'])
-        self.entries=[];self.state=dict(data=None,error=None,loading=False,vehicle=None);self.fixed={}
+        self.entries=[];self.recent_bests=set();self.state=dict(data=None,error=None,loading=False,vehicle=None);self.fixed={}
         self.evo=getattr(app,'simulator','lmu')=='ac_evo'
         row=app.row(body);self.search(row,command=self.populate_best)
         self.button(row,'filters','筛选条件',self.toggle_filters)
@@ -132,10 +132,8 @@ class BestPage(RecordPage):
     def accept(self,values):
         from personal_records import select_records
         baseline,improved=record_improvements(select_records(values),getattr(self.app,'record_best_baseline',None));self.app.record_best_baseline=baseline
+        self.recent_bests={self.identity(entry) for entry in improved}
         self.entries=values;self.modes.update_options(values);self.populate_best()
-        self.badge.configure(text=tr('新纪录')+' · '+display(improved[0]['track']) if improved else '')
-        if self.evo:
-            self.badge.pack(fill='x',pady=4) if improved else self.badge.pack_forget()
         self.say('{count} 条个人赛道纪录',count=len(self.rows));self.app.status.set(str(len(self.rows))+' '+tr('条个人赛道纪录'))
 
     def populate_best(self,*_):
@@ -176,7 +174,16 @@ class BestPage(RecordPage):
         if top<self.table.offset:self.table.set_offset(top)
         elif bottom>self.table.offset+self.table.viewport.winfo_height():self.table.set_offset(bottom-self.table.viewport.winfo_height())
 
+    def update_badge(self):
+        entry=self.selected
+        if entry is not None and self.identity(entry) in self.recent_bests:
+            self.badge.configure(text=tr('新纪录')+' · '+display(entry['track']))
+            self.badge.pack(fill='x',pady=4)
+        else:
+            self.badge.pack_forget()
+
     def render_selection(self):
+        self.update_badge()
         e=self.selected;self.state.update(data=None,error=None,loading=False);self.modes.describe(e)
         vehicle=(e['session'].get('vehicle',''),e['track'],e['layout']) if e and getattr(self.app,'simulator','lmu')=='ac_evo' else e['session'].get('vehicle','') if e else ''
         if vehicle!=self.state['vehicle']:self.header.show_vehicle(vehicle);self.state['vehicle']=vehicle

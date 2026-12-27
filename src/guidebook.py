@@ -7,6 +7,7 @@ import shutil
 from urllib.parse import urlencode
 from paths import ASSETS,data_directory
 from control_theme import T,PALETTES
+from design_tokens import tokens_css
 
 
 @lru_cache(maxsize=1)
@@ -45,7 +46,7 @@ def prepare(root=None,assets=None):
         try:shutil.copyfile(source,pending);pending.replace(destination)
         finally:pending.unlink(missing_ok=True)
     html=(assets/'index.html').read_text(encoding='utf-8')
-    css=(assets/'guide.css').read_text(encoding='utf-8');script=(assets/'guide.js').read_text(encoding='utf-8')
+    css=tokens_css((assets/'guide.css').read_text(encoding='utf-8'));script=(assets/'guide.js').read_text(encoding='utf-8')
     payload=(assets/'catalog.json').read_text(encoding='utf-8').replace('<','\\u003c')
     html=html.replace('/*GUIDE_CSS*/',css).replace('/*GUIDE_SCRIPT*/',script).replace('/*GUIDE_DATA*/',payload)
     html=html.replace('/*GUIDE_PALETTES*/',json.dumps(PALETTES,ensure_ascii=False).replace('<','\\u003c'))

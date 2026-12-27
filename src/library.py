@@ -28,12 +28,13 @@ def inventory(root):
     except (OSError,ValueError):notes={}
     for name,folder in folders:
         try:
-            meta=json.loads((folder/'session.json').read_text(encoding='utf-8'))
+            from race_model import read_json
+            meta=read_json(folder/'session.json',{})
             from simulators import accepts
             if not accepts(root,meta):continue
             meta=apply_annotation(meta,modes.get(str(folder),{}));summary={}
             path=folder/'fastest_lap_summary.json'
-            if path.exists():summary.update(json.loads(path.read_text(encoding='utf-8')))
+            summary.update(read_json(path,{}))
             key=str(folder.relative_to(root));note=notes.get(key,notes.get(folder.relative_to(root).as_posix()))
             if note is None:
                 try:note=json.loads((folder/'_archive_note.json').read_text(encoding='utf-8'))
@@ -42,7 +43,7 @@ def inventory(root):
             out.append(dict(key=key,folder=str(folder),track=meta.get('track',''),vehicle=meta.get('vehicle',''),
                 track_layout=meta.get('track_layout') or meta.get('track',''),
                 track_length_m=lap.get('track_length_m') or meta.get('track_length'),
-                date=meta.get('started_utc',''),driver=meta.get('driver',''),status=meta.get('status',''),source=name,race_mode=mode(meta),
+                date=meta.get('started_utc',''),driver=meta.get('driver',''),status=meta.get('status',''),source=name,race_mode=mode(meta),storage_mode=meta.get('storage_mode','full'),
                 session_type=session_label(meta.get('session')),
                 lap=lap.get('number'),time_s=lap.get('time_s'),fastest_file=summary.get('file'),
                 stable_file=catalog.get(str(folder),{}).get('stable_file'),stability_s=catalog.get(str(folder),{}).get('stability_s'),

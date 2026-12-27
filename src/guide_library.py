@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from storage import atomic_json
 
-ALIASES={'bahrain':'巴林','barcelona':'巴塞罗那 加泰罗尼亚','le-mans':'勒芒 萨尔特','paul-ricard':'保罗里卡尔','cota':'美洲 奥斯汀','daytona':'代托纳','fuji':'富士','imola':'伊莫拉','interlagos':'英特拉格斯 因特拉格斯','lusail':'卢赛尔 罗赛尔','monza':'蒙扎','portimao':'波尔蒂芒 阿尔加维','sebring':'赛百灵 塞布林','silverstone-international':'银石','spa':'斯帕 弗朗科尔尚','laguna-seca':'拉古纳塞卡','road-atlanta':'亚特兰大之路 罗德亚特兰大','long-beach':'长滩'}
+ALIASES={'bahrain':'巴林','barcelona':'巴塞罗那 加泰罗尼亚','le-mans':'勒芒 萨尔特','paul-ricard':'保罗里卡尔','cota':'美洲 奥斯汀','daytona':'代托纳','fuji':'富士','imola':'伊莫拉','interlagos':'英特拉格斯 因特拉格斯','lusail':'卢赛尔 罗赛尔','monza':'蒙扎','portimao':'波尔蒂芒 阿尔加维','sebring':'赛百灵 塞布林','silverstone-international':'银石','spa':'斯帕 弗朗科尔尚','laguna-seca':'拉古纳塞卡','road-atlanta':'亚特兰大之路 罗德亚特兰大','long-beach':'长滩','indianapolis':'印第安纳波利斯 印地安纳波利斯 IMS','watkins-glen':'沃金谷 沃特金斯格伦 沃特金斯峡谷','chevrolet-camaro-zl1-garage-56':'雪佛兰 科迈罗 纳斯卡 NASCAR Garage 56','porsche-911-rsr-19':'保时捷','ferrari-488-gte-evo':'法拉利','chevrolet-corvette-c8-r':'雪佛兰 科尔维特 克尔维特','aston-martin-vantage-gte':'阿斯顿 马丁 阿斯顿马丁'}
 
 
 class Library:
@@ -39,6 +39,10 @@ class Library:
     def text(self,item,key):return item.get(key+'_zh' if self.language=='zh' else key) or item.get(key,'') or ''
     def tr(self,zh,en):return en if self.language=='en' else zh
 
+    def class_options(self,view):
+        entries=self.data['cars'].values() if view=='cars' else self.recommendations.values()
+        return sorted({entry['car_class'] for entry in entries})
+
     def match(self,rec,state):
         return (not state.get('group') or rec['car_class']==state['group']) and (not state.get('car') or rec['car_slug']==state['car']) and (state.get('favorite')!='cars' or rec['car_slug'] in self.favorites['cars'])
 
@@ -58,7 +62,8 @@ class Library:
             else:
                 if state.get('favorite')=='tracks' and item['slug'] not in self.favorites['tracks']:continue
                 recs=[self.recommendations[r['key']] for r in item['recommendations'] if self.match(r,state)]
-                if recs:out.append((item,recs))
+                if recs or not any(state.get(key) for key in ('group','car')) and state.get('favorite')!='cars':
+                    out.append((item,recs))
         return out
 
     def item(self,key):

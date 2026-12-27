@@ -104,6 +104,22 @@ def lap_csv(root,folder,destination,number=None,*,_inventory=None):
         path=folder/name
         if path.is_symlink() or path.is_junction():raise ValueError('不支持链接的赛事文件')
     if busy():raise ReportDeferred('请先停止 HUD，再导出圈 CSV；原始记录已保留')
+    from session_retention import retained
+    slim=retained(folder)
+    if slim:
+        summary=slim['metadata']['fastest_lap_summary.json']
+        if not accepts(root,slim['metadata']['session.json']) or summary.get('status')!='saved' or number is not None and number!=summary['lap']['number']:
+            raise ValueError('这场赛事已瘦身，只保留最快有效圈')
+        source=folder/'fastest_lap.csv'
+        if not source.is_file():raise ValueError('这场赛事未保留最快圈 CSV')
+        destination.mkdir(parents=True,exist_ok=True)
+        target=destination/('EVO-Retained-'+uuid4().hex+'.csv')
+        import shutil
+        pending=target.with_suffix('.pending')
+        try:
+            shutil.copyfile(source,pending);pending.rename(target)
+        finally:pending.unlink(missing_ok=True)
+        return dict(path=str(target),number=summary['lap']['number'],samples=summary['lap'].get('sample_count'))
     from evo_laps import stamp
     from evo_comparison import available
     inventory=_inventory if _inventory is not None else Inventory()

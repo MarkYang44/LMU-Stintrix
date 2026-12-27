@@ -14,7 +14,7 @@ def fixture(root):
 
 
 class Data(unittest.TestCase):
-    def test_equivalent_legacy_lap_caches_survive_ui_release_but_reject_unknown_and_changed_sources(self):
+    def test_lap_caches_survive_ui_release_but_reject_old_selection_rules_and_changed_sources(self):
         from tests.test_selected_laps import SelectedLapTests
         from lap_comparison import export_pair,valid_laps
         from lap_scan_index import load,encode,signature
@@ -24,18 +24,18 @@ class Data(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT/'_local') as t:
             root=Path(t);folder=SelectedLapTests().session(root);raw=(folder/'inputs.csv').read_bytes()
             result=export_pair(root,[(folder,1),(folder,4)],ASSETS/'compare.html')
-            path=folder/'_lap_scan.json';envelope=json.loads(path.read_text());envelope['value']['signature']=dict(version=2,app='0.3.15',source=envelope['value']['signature']['source']);envelope['sha256']=hashlib.sha256(encode(envelope['value'])).hexdigest();path.write_text(json.dumps(envelope));index_bytes=path.read_bytes()
+            path=folder/'_lap_scan.json';envelope=json.loads(path.read_text());current_signature=dict(envelope['value']['signature']);index_bytes=path.read_bytes()
             receipt=folder/'SelectedLaps/_exports.json';value=json.loads(receipt.read_text())
             for key,item in value.items():
-                item['signature']=dict(version=2,app='0.3.15',source=item['signature']['source'])
                 if key.startswith('lap:'):item['template']=[['old-version-file',1,2]]
             receipt.write_text(json.dumps(value));stamps={p:Path(p).stat().st_mtime_ns for item in result['exports'] for p in (item['json'],item['csv'])}
             with patch('paths.app_version',return_value='future-ui-only'),patch('laps.extract_best',side_effect=AssertionError('Unnecessary rescan')):
                 self.assertTrue(valid_laps(folder));self.assertEqual(load(folder)['signature'],signature(folder))
                 export_pair(root,[(folder,4),(folder,1)],ASSETS/'compare.html')
             self.assertEqual(path.read_bytes(),index_bytes);self.assertEqual({p:Path(p).stat().st_mtime_ns for p in stamps},stamps)
-            envelope['value']['signature']['app']='0.3.14';envelope['sha256']=hashlib.sha256(encode(envelope['value'])).hexdigest();path.write_text(json.dumps(envelope));self.assertIsNone(load(folder))
-            envelope['value']['signature']['app']='0.3.15';envelope['sha256']='broken';path.write_text(json.dumps(envelope));self.assertIsNone(load(folder))
+            envelope['value']['signature']=dict(version=2,app='0.3.15',source=current_signature['source']);envelope['sha256']=hashlib.sha256(encode(envelope['value'])).hexdigest();path.write_text(json.dumps(envelope));self.assertIsNone(load(folder))
+            envelope['value']['signature']={**current_signature,'revision':1};envelope['sha256']=hashlib.sha256(encode(envelope['value'])).hexdigest();path.write_text(json.dumps(envelope));self.assertIsNone(load(folder))
+            envelope['value']['signature']=current_signature;envelope['sha256']='broken';path.write_text(json.dumps(envelope));self.assertIsNone(load(folder))
             source=folder/'inputs.csv';s=source.stat();os.utime(source,ns=(s.st_atime_ns,s.st_mtime_ns+1000000));self.assertIsNone(cached(folder,[1],None,individual=True));self.assertEqual(source.read_bytes(),raw)
 
     def test_cache_inventory_counts_files_and_protects_curve_and_comparison_exports(self):

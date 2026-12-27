@@ -157,7 +157,7 @@ def main():
     for name,wanted in PUBLIC_ASSETS.items():
         if not args.no_checksums and name.startswith('src/guide/'):assert hashlib.sha256((bundle/'_internal'/name).read_bytes()).hexdigest()==wanted,name
     guide=json.loads((bundle/'_internal/src/guide/catalog.json').read_text(encoding='utf-8'))
-    assert len(guide['tracks'])==18 and len(guide['cars'])==24 and guide['total_recommendations']==144
+    assert len(guide['tracks'])==20 and len(guide['cars'])==36 and guide['total_recommendations']==144
     executable.close()
     print('Portable manifest, privacy and development-code exclusion: PASS',flush=True)
     if args.smoke:

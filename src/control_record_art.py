@@ -26,12 +26,12 @@ class RecordHeader(tk.Frame):
 
     def layout(self,_=None):
         if not self.picture:return
-        wide=self.winfo_width()>=px(self,680);width=px(self,340)
+        available=self.winfo_width()
+        wide=available>=px(self,680);width=min(px(self,340),available) if available>1 else px(self,340)
+        for picture in (self.picture,self.track_picture):
+            if picture and int(picture.cget('width'))!=width:picture.configure(width=width)
         self.columnconfigure(1,minsize=width if wide else 0)
         self.art.grid(row=0 if wide else 1,column=1 if wide else 0,sticky='ne' if wide else 'nw',padx=(px(self,20),0) if wide else 0)
-        self.art.configure(width=width)
-        self.art.pack_propagate(False)
-        self.art.configure(height=round(width*9/16)*(2 if self.track_picture else 1)+(px(self,22) if self.reference_note else 0))
 
     def arrive(self):
         start=self.surface.coords(self.text_item)[1]

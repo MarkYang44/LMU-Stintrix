@@ -5,7 +5,7 @@ from storage import atomic_json
 from lap_identity import canonical_class, vehicle_class
 from race_model import read_json
 
-VERSION=3
+VERSION=4
 FILES=('session.json','fastest_lap_summary.json','race_summary.json','session_analysis.json')
 _lock=threading.RLock()
 
@@ -44,6 +44,12 @@ def result(summary,official=False,conflict=False):
     return 'unknown','observed' if rank(summary.get('finish_place')) or rank(summary.get('finish_class_place')) else 'unknown'
 
 def build(folder):
+    from session_retention import retained
+    slim=retained(folder)
+    if slim:
+        value=dict(slim['facets'])
+        value.update(has_telemetry=False,has_review=False,stable_file=None,stability_s=None,storage_mode='slim')
+        return value
     meta=read_json(folder/'session.json',{});best=read_json(folder/'fastest_lap_summary.json',{});s=read_json(folder/'race_summary.json',{})
     meta=meta if isinstance(meta,dict) else {};best=best if isinstance(best,dict) else {};s=s if isinstance(s,dict) else {}
     a=analysis(folder/'session_analysis.json');lap=best.get('lap') or {};lap=lap if isinstance(lap,dict) else {};candidates=best.get('candidates')
@@ -88,8 +94,9 @@ def snapshot(root,*,_folders=None):
             folder=Path(folder)
             if category not in ('Logs','ImportedLogs','RecoveredLogs','DemoLogs') or not folder.is_absolute() or not folder.is_relative_to(root):continue
             key=str(folder.relative_to(root));locations[key]=folder;signature=[]
+            from session_retention import metadata_file
             for name in (*FILES,'inputs.csv','review.html','圈速单.png','比赛日志.png'):
-                try:s=(folder/name).stat();signature.append([name,s.st_size,s.st_mtime_ns])
+                try:s=metadata_file(folder,name).stat();signature.append([name,s.st_size,s.st_mtime_ns])
                 except OSError:pass
             cached=previous.get(key,{})
             if isinstance(cached,dict) and cached.get('signature')==signature and isinstance(cached.get('facets'),dict):current[key]=cached

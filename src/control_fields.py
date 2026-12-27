@@ -1,14 +1,15 @@
-"""Native industrial form controls. Transitions stop completely when idle."""
+"""Native form controls. Transitions stop completely when idle."""
 from i18n import tr
 import tkinter as tk
 from tkinter import font as tkfont
 from control_theme import T
+from design_tokens import RADIUS
 from control_widgets import px, scale, rounded
 from control_motion import Motion, blend,keyboard_action
 
 
 class Field(tk.Canvas):
-    """An ordinary editable Entry inside a focus-aware, clipped-corner surface."""
+    """An ordinary editable Entry inside a focus-aware, rounded surface."""
     def __init__(self, parent, textvariable=None, width=26, font=None, height=42, **ignored):
         self.s=scale(parent);self.amount=0.;self.focused=False;self.error=''
         super().__init__(parent, bg=parent.cget('bg'), highlightthickness=0,
@@ -36,7 +37,7 @@ class Field(tk.Canvas):
         if not hasattr(self,'surface'):
             self.surface=rounded(self,0,0,1,1,1,tags='surface');self.underline=self.create_line(0,0,1,1,tags='surface')
         from control_widgets import polygon_points
-        self.coords(self.surface,*polygon_points(1,1,w-2,h-2,6*s));self.itemconfigure(self.surface,fill=T.FIELD,outline=T.RED if self.error else blend(T.EDGE,T.ACCENT,self.amount))
+        self.coords(self.surface,*polygon_points(1,1,w-2,h-2,RADIUS.control*s));self.itemconfigure(self.surface,fill=T.FIELD,outline=T.RED if self.error else blend(T.EDGE,T.ACCENT,self.amount))
         self.coords(self.underline,12*s,h-2,12*s+(w-24*s)*self.amount,h-2);self.itemconfigure(self.underline,fill=T.ACCENT,width=s)
         self.tag_lower('surface');self.coords(self.item,14*s,h/2);self.itemconfigure(self.item,width=max(1,w-28*s))
     def get(self):return self.entry.get()
@@ -119,7 +120,7 @@ class Select(tk.Canvas):
             self.icon=self.create_image(0,0,anchor='w',tags='surface') if self.images else None
         from control_widgets import polygon_points
         disabled=self.state=='disabled';foreground=T.MUTED if disabled else T.FG
-        self.coords(self.surface,*polygon_points(1,1,w-2,h-2,6*s));self.itemconfigure(self.surface,fill=blend(T.FIELD,T.HOVER,self.amount*.45),outline=T.RED if self.error else T.EDGE if disabled else blend(T.EDGE,T.ACCENT,self.amount))
+        self.coords(self.surface,*polygon_points(1,1,w-2,h-2,RADIUS.control*s));self.itemconfigure(self.surface,fill=blend(T.FIELD,T.HOVER,self.amount*.45),outline=T.RED if self.error else T.EDGE if disabled else blend(T.EDGE,T.ACCENT,self.amount))
         self.coords(self.divider,w-39*s,11*s,w-39*s,h-11*s);self.itemconfigure(self.divider,fill=T.EDGE)
         direction=-1 if self.popup else 1
         self.coords(self.arrow,w-27*s,h/2-2*s*direction,w-22*s,h/2+3*s*direction,w-17*s,h/2-2*s*direction);self.itemconfigure(self.arrow,fill=T.ACCENT if self.popup else T.MUTED,width=1.5*s)

@@ -31,7 +31,10 @@ def checked(value,table):
 def install(app,table,key,filters=None,frozen=None):
     table.copy_feedback=app.status.set
     defaults=dict(visible=list(table.columns),frozen=[k for k in (frozen if frozen is not None else ('date','track')) if k in table.columns],widths={k:round(v/table.s,2) for k,v in table.widths.items()})
-    def apply(value):table.configure_columns(value['visible'],value['frozen'],{k:v*table.s for k,v in value['widths'].items()})
+    def apply(value):
+        table.configure_columns(value['visible'],value['frozen'],{k:v*table.s for k,v in value['widths'].items()})
+        # Only the built-in views flex. Never rewrite saved sizes on a resize.
+        table.flex_defaults=table.widths.copy() if key in ('best','review') and value==initial else None
     from control_table_layouts import compact,install as install_layouts
     initial=compact(table,defaults) if key in ('review','history') else defaults
     try:apply(checked(load(app.data_path)['tables'].get(key,initial),table))

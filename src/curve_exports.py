@@ -15,7 +15,8 @@ def signature(entry):
     evo=entry['session'].get('simulator_id')=='ac_evo'
     assets=[ASSETS/('evo_compare.html' if evo else 'compare.html'),ASSETS/'interface_theme.js',ASSETS/'dataview.js']
     if not evo:assets.extend([ASSETS/'laplab.js',ASSETS/'trackview.js',ASSETS/'vehicleview.js',track_catalog_path(ASSETS)])
-    return dict(format='stintrix.personal-curve',version=3,revision=CURVE_REVISION,record=stamps([entry['file']]),metadata=stamps([Path(entry['folder'])/'session.json']),session=dict(entry['session']),assets=asset_fingerprints(assets),
+    from session_retention import metadata_file
+    return dict(format='stintrix.personal-curve',version=3,revision=CURVE_REVISION,record=stamps([entry['file']]),metadata=stamps([metadata_file(entry['folder'],'session.json')]),session=dict(entry['session']),assets=asset_fingerprints(assets),
         simulator=entry['session'].get('simulator_id','lmu'),lap=entry['lap']['number'],time=entry['time_s'],theme=T.mode,theme_payload=hashlib.sha256(web_script(ASSETS).encode('utf-8')).hexdigest(),language=language)
 
 

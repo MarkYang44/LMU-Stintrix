@@ -126,7 +126,12 @@ def link(record,sessions):
 
 def load(root):
     value=read_json(Path(root)/'OfficialResults/index.json',{})
-    return value if isinstance(value,dict) and value.get('version')==1 else dict(version=1,entries=[],errors=[],conflicts=[],scanned_files=0)
+    if isinstance(value,dict) and value.get('version')==1:
+        for entry in value.get('entries',[]):
+            if isinstance(entry,dict) and canonical_class(entry.get('vehicle_class'))=='IC':
+                entry['vehicle_class']='IC'
+        return value
+    return dict(version=1,entries=[],errors=[],conflicts=[],scanned_files=0)
 
 def refresh(root,source,player_name=None):
     root=Path(root).resolve();source=Path(source).resolve()

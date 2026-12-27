@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import font as tkfont
 from control_theme import T
+from design_tokens import SIZE, RADIUS
 from control_widgets import Pill,px,polygon_points
 from control_motion import Motion,blend,SmoothScroll,keyboard_action
 from control_feedback import TabIndicator
@@ -72,7 +73,7 @@ class TabBar(tk.Canvas):
         w=self.winfo_width();h=self.winfo_height();s=self.s
         if w<=1:return
         if self.stretch:self.itemconfigure(self.item,width=max(1,w-2*self.inset))
-        points=polygon_points(0,0,w-1,h-1,7*s)
+        points=polygon_points(0,0,w-1,h-1,RADIUS.control*s)
         if self.surface is None:self.surface=self.create_polygon(*points,fill=T.FIELD,outline=T.EDGE);self.tag_lower(self.surface)
         else:self.coords(self.surface,*points)
         self.itemconfigure(self.surface,fill=T.FIELD,outline=T.EDGE);self.inner.configure(bg=T.FIELD)
@@ -84,7 +85,7 @@ class Tab(Action):
     def __init__(self,bar,text,command,width=110):
         super().__init__(bar.inner,text,command,width)
         self.regular=tkfont.Font(self,family=T.FONT,size=10)
-        self.configure(height=round(38*self.s));tk.Canvas.configure(self,bg=T.FIELD)
+        self.configure(height=round(SIZE.compact*self.s));tk.Canvas.configure(self,bg=T.FIELD)
         bar.add(self)
     def dispose(self,event):
         if event.widget is self:
@@ -98,11 +99,11 @@ class Tab(Action):
         if w<=1:return
         tk.Canvas.configure(self,bg=T.FIELD)
         current=self.selected and self.enabled;hover=self.amount if self.enabled else 0;shift=self.press_amount*s
-        fill=T.SELECT if current else blend(T.FIELD,T.HOVER,hover)
+        fill=T.CARD if current else blend(T.FIELD,T.HOVER,hover)
         self.coords(self.surface,*polygon_points(2*s,2*s+shift,w-4*s,h-5*s,5*s))
         self.itemconfigure(self.surface,fill=fill,outline=T.MARK if current else T.ACCENT if self.focused else fill,state='normal' if current or hover>.02 or self.focused else 'hidden')
-        self.coords(self.accent,w/2-9*s,h-6*s+shift,w/2+9*s,h-4*s+shift);self.itemconfigure(self.accent,fill=T.ACCENT,state='normal' if current else 'hidden')
-        color=T.FG if current or hover>.5 else T.MUTED if self.enabled else blend(T.MUTED,T.FIELD,.45)
+        self.coords(self.accent,w/2-9*s,h-6*s+shift,w/2+9*s,h-4*s+shift);self.itemconfigure(self.accent,state='hidden')
+        color=T.ACCENT if current else T.FG if hover>.5 else T.MUTED if self.enabled else blend(T.MUTED,T.FIELD,.45)
         self.coords(self.caption,w/2,h/2-s+shift);self.itemconfigure(self.caption,text=tr(self.label),fill=color,font=self.font if current else self.regular)
 
 

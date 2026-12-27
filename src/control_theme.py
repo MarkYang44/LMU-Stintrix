@@ -1,20 +1,8 @@
-"""Two industrial palettes; telemetry colours are independent of the theme."""
+"""Live Tk themes and their standalone offline HTML counterparts."""
 from types import SimpleNamespace
-import sys
+from design_tokens import PALETTES, FONT, tokens_css
 
-PALETTES={
-    'dark':dict(BG='#1a1a1c',RAIL='#171719',CARD='#262628',FIELD='#303032',EDGE='#414143',
-        FG='#eeede8',MUTED='#a4a49e',ACCENT='#c6ca4c',HOVER='#38383a',SELECT='#37392a',
-        STRIPE='#29292b',BUTTON='#c6ca4c',INK='#1a1a1c',BUTTON_HOVER='#e1e574',MARK='#55583a'),
-    'light':dict(BG='#e9e7e4',RAIL='#ddded6',CARD='#f6f5ef',FIELD='#e1e1d8',EDGE='#c1c2b4',
-        FG='#262425',MUTED='#66675e',ACCENT='#62670e',HOVER='#e7e8da',SELECT='#e4e7ba',
-        STRIPE='#efefe6',BUTTON='#c6ca4c',INK='#262425',BUTTON_HOVER='#d9de60',MARK='#959952'),
-}
-PALETTES['dark'].update(GREEN='#34e59a',RED='#ff596b',BLUE='#52b5ff')
-PALETTES['light'].update(GREEN='#157b4a',RED='#b92f42',BLUE='#216fa5')
-T=SimpleNamespace(**PALETTES['dark'],FONT='PingFang SC' if sys.platform=='darwin' else 'Microsoft YaHei UI',mode='dark',
-    # Latin display and tabular faces that exist on each platform (Tk silently substitutes missing families).
-    LATIN='Helvetica Neue' if sys.platform=='darwin' else 'Segoe UI',MONO='Menlo' if sys.platform=='darwin' else 'Consolas')
+T=SimpleNamespace(**PALETTES['dark'], FONT=FONT.ui, LATIN=FONT.latin, MONO=FONT.mono, mode='dark')
 
 
 def set_mode(mode):
@@ -91,4 +79,4 @@ def web_script(assets):
         candidate=value.get('theme') if isinstance(value,dict) else None
         if isinstance(candidate,str) and candidate in PALETTES:mode=candidate
     except (OSError,ValueError):pass
-    return (assets/'interface_theme.js').read_text(encoding='utf-8').replace('/*UI_PALETTES*/null',json.dumps(PALETTES)).replace("/*UI_MODE*/'dark'",json.dumps(mode))
+    return tokens_css((assets/'interface_theme.js').read_text(encoding='utf-8')).replace('/*UI_PALETTES*/null',json.dumps(PALETTES)).replace("/*UI_MODE*/'dark'",json.dumps(mode))

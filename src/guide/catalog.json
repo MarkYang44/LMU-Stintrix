@@ -15,7 +15,7 @@
       "car_class": "LMGT3",
       "image": "media/cars/aston-martin-vantage-lmgt3.webp",
       "source_url": "https://lemansultimate.com/cars/aston-martin-vantage-amr-lmgt3/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/Aston-3-1024x576.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/1920x1080Aston_3-1.jpg",
       "strength": "compliant platform and calm braking",
       "caution": "can lean into safe understeer",
       "strength_zh": "平台顺从，制动动作平稳",
@@ -76,7 +76,7 @@
       "car_class": "LMGT3",
       "image": "media/cars/bmw-m4-lmgt3.webp",
       "source_url": "https://lemansultimate.com/cars/bmw-m4-lmgt3/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/12/Le-Mans-Ultimate-Screenshot-2026.06.03-09.42.22.99-1024x576.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/11/BMW-46.png",
       "strength": "stable, kerb-friendly front-engine balance",
       "caution": "front tyres punish overdriving",
       "strength_zh": "稳定的前置引擎平衡，兼容路肩（kerb）",
@@ -946,7 +946,7 @@
       "car_class": "LMGT3",
       "image": "media/cars/mclaren-720s-lmgt3-evo.webp",
       "source_url": "https://lemansultimate.com/cars/mclaren-720s-lmgt3-evo/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/11/McLaren-70-3-1024x576.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/11/McLaren-70.png",
       "strength": "aero efficiency and high-speed confidence",
       "caution": "low-speed traction and tall kerbs need care",
       "strength_zh": "空气动力学效率（aero efficiency）高，高速信心足",
@@ -1410,7 +1410,7 @@
       "car_class": "LMGT3",
       "image": "media/cars/porsche-911-gt3-r.webp",
       "source_url": "https://lemansultimate.com/cars/porsche-911-gt3-r/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/Lm100-Screenshot-2025.02.13-13.57.39.75-1024x576.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/1920x1080Porsche_3.jpg",
       "strength": "traction and rotation from the rear-engine layout",
       "caution": "trail braking can provoke the rear",
       "strength_zh": "后置引擎带来牵引力（traction）和转向",
@@ -1561,7 +1561,7 @@
       "car_class": "Hypercar",
       "image": "media/cars/alpine-a424.webp",
       "source_url": "https://lemansultimate.com/cars/alpine-a424/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Alpine-Solo-LM-19-1024x576.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Alpine-Solo-LM-7-1.png",
       "strength": "compact, nimble response",
       "caution": "braking stability is setup-sensitive",
       "strength_zh": "车身紧凑，反应灵活",
@@ -1664,7 +1664,7 @@
       "car_class": "Hypercar",
       "image": "media/cars/bmw-m-hybrid-v8.webp",
       "source_url": "https://lemansultimate.com/cars/bmw-m-hybrid-v8/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Le-Mans-Ultimate-Screenshot-2026.06.03-10.47.35.97-1024x576.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/06/BMW-M-HY-V8-Art-Car-67-2.png",
       "strength": "stable platform and kerb confidence",
       "caution": "needs patience to rotate in slow corners",
       "strength_zh": "平台稳定，过路肩有信心",
@@ -2309,7 +2309,7 @@
       "car_class": "Hypercar",
       "image": "media/cars/isotta-fraschini-tipo-6.webp",
       "source_url": "https://lemansultimate.com/cars/isotta-fraschini-tipo-6/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Desktop-Screenshot-2024.09.10-11.27.29.51.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Desktop-Screenshot-2024.09.10-11.05.55.52-1.png",
       "strength": "stable high-speed platform and progressive power delivery",
       "caution": "slow-corner direction changes can feel deliberate",
       "strength_zh": "高速平台稳定，动力输出渐进",
@@ -2357,7 +2357,7 @@
       "car_class": "Hypercar",
       "image": "media/cars/peugeot-9x8.webp",
       "source_url": "https://lemansultimate.com/cars/peugeot-9x8/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Peugeot-9X8-4.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Peugeot-9X8-6.png",
       "strength": "approachable balance and efficient straight-line pace",
       "caution": "the original wingless concept needs tidy tyre management",
       "strength_zh": "平衡容易掌握，直线效率出色",
@@ -3177,7 +3177,7 @@
       "car_class": "Hypercar",
       "image": "media/cars/vanwall-vandervell-680.webp",
       "source_url": "https://lemansultimate.com/cars/vanwall-vandervell-680/",
-      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Vanwall-7.png",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Vanwall-6.png",
       "strength": "direct non-hybrid power delivery and compact response",
       "caution": "traction and rear stability reward patient inputs",
       "strength_zh": "非混合动力输出直接，车身响应紧凑",
@@ -3192,6 +3192,319 @@
         "source_url": "https://lemansultimate.com/cars/vanwall-vandervell-680/",
         "source_name": "Le Mans Ultimate",
         "basis": "official-description"
+      },
+      "recommendations": []
+    },
+    "oreca-07-gibson": {
+      "slug": "oreca-07-gibson",
+      "name": "ORECA 07 Gibson 2023",
+      "car_class": "LMP2",
+      "image": "media/cars/oreca-07-gibson.webp",
+      "source_url": "https://lemansultimate.com/cars/oreca-07-gibson/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Oreca-07-LMP2-4-1024x576.png",
+      "strength": "Purpose-built prototype with a Gibson V8.",
+      "caution": "Allow space when passing slower classes in a loaded corner.",
+      "strength_zh": "Gibson V8 动力的专用耐力原型车。",
+      "caution_zh": "高速过弯时遇到慢组车辆，提前留出超车空间。",
+      "note": {
+        "observation_zh": "配图为 2023 年 WEC 版本。",
+        "observation": "The reference image shows the 2023 WEC car.",
+        "exercise_zh": "用干净圈对比同一弯道的不同松刹点。",
+        "exercise": "Compare brake-release points into the same corner in clean air.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/oreca-07-gibson/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "oreca-07-gibson-2024": {
+      "slug": "oreca-07-gibson-2024",
+      "name": "ORECA 07 Gibson 2024",
+      "car_class": "LMP2",
+      "image": "media/cars/oreca-07-gibson-2024.webp",
+      "source_url": "https://lemansultimate.com/cars/oreca-07-gibson-2024/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Desktop-Screenshot-2024.09.09-13.15.34.40-1024x576.png",
+      "strength": "WEC prototype with a Gibson V8 and a common Goodyear tyre specification.",
+      "caution": "Use the matching series specification and a comparable tyre state when testing.",
+      "strength_zh": "WEC 原型车，搭载 Gibson V8，采用统一规格的固特异轮胎。",
+      "caution_zh": "对比圈速时使用相同赛事规格，并让轮胎状态接近。",
+      "note": {
+        "observation_zh": "LMU 将这款车列入 2024 年勒芒阵容。",
+        "observation": "LMU documents this car in its 2024 Le Mans line-up.",
+        "exercise_zh": "在勒芒固定车辆设定，用接近的油量对比数圈。",
+        "exercise": "Compare repeated laps at Le Mans with a fixed setup and similar fuel loads.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/oreca-07-gibson-2024/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "oreca-07-elms": {
+      "slug": "oreca-07-elms",
+      "name": "ORECA 07 Gibson (ELMS)",
+      "car_class": "LMP2",
+      "image": "media/cars/oreca-07-elms.webp",
+      "source_url": "https://lemansultimate.com/lmu-adds-first-elms-content-and-custom-livery-upgrades/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/09/1920x1080ELMS_3-1024x576.jpg",
+      "strength": "ELMS specification with its own power and aero configuration.",
+      "caution": "Choose braking references for the ELMS configuration in use.",
+      "strength_zh": "ELMS 规格，采用独立的动力与空气动力学配置。",
+      "caution_zh": "根据当前 ELMS 配置建立制动参照点。",
+      "note": {
+        "observation_zh": "官方 BoP 单独列出了 ELMS 和 WEC 两种规格。",
+        "observation": "The official BoP lists the ELMS and WEC specifications separately.",
+        "exercise_zh": "在加泰罗尼亚主直道末端，用干净圈确认刹车点。",
+        "exercise": "Check braking references at the end of the Barcelona main straight in clean air.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/wp-content/uploads/2026/06/LMU_BOP_1.3.3.2_Marked-up-1.pdf",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "adess-ad25": {
+      "slug": "adess-ad25",
+      "name": "ADESS AD25",
+      "car_class": "LMP3",
+      "image": "media/cars/adess-ad25.webp",
+      "source_url": "https://lemansultimate.com/cars/adess-03/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2026/07/Le-Mans-Ultimate-Screenshot-2026.06.03-11.38.20.15-scaled.png",
+      "strength": "Lightweight prototype for multiclass endurance racing.",
+      "caution": "Pick a predictable line when faster prototypes approach.",
+      "strength_zh": "轻量化原型车，适合练习多组别耐力赛。",
+      "caution_zh": "遇到更快的原型车套圈时，保持易于预判的走线。",
+      "note": {
+        "observation_zh": "LMU 在 2026 赛季更新中加入了 AD25。",
+        "observation": "LMU introduced the AD25 with the 2026 season update.",
+        "exercise_zh": "练习把握超车时机，以及被套圈时维持走线。",
+        "exercise": "Practise timing passes and staying on line while being lapped.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/le-mans-ultimate-gets-2026-season-update-and-free-content-ahead-of-24-hours-le-mans/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "duqueine-d09": {
+      "slug": "duqueine-d09",
+      "name": "Duqueine D09",
+      "car_class": "LMP3",
+      "image": "media/cars/duqueine-d09.webp",
+      "source_url": "https://lemansultimate.com/cars/duqueine-d09/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2026/07/Duqueine-D09-16-scaled.png",
+      "strength": "A newer-generation LMP3 prototype in the ELMS field.",
+      "caution": "Leave room for faster classes during long, loaded corners.",
+      "strength_zh": "ELMS 阵容中的新一代 LMP3 原型车。",
+      "caution_zh": "长弯承载较高时，给接近的快组车辆留出空间。",
+      "note": {
+        "observation_zh": "D09 收录于 LMU 的 ELMS 第三扩展包。",
+        "observation": "LMU lists the D09 in ELMS Pack 3.",
+        "exercise_zh": "利用加泰罗尼亚的长弯练习稳定入弯和回正。",
+        "exercise": "Use Barcelona’s long corners to practise a consistent turn-in and unwind.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/duqueine-d09/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "ginetta-g61-lt-p325-evo": {
+      "slug": "ginetta-g61-lt-p325-evo",
+      "name": "Ginetta G61-LT-P325 Evo",
+      "car_class": "LMP3",
+      "image": "media/cars/ginetta-g61-lt-p325-evo.webp",
+      "source_url": "https://lemansultimate.com/cars/ginetta-g61-lt-p325-evo/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/12/Ginetta_KA-12-1024x576.png",
+      "strength": "Left-hand-drive cockpit with good forward visibility.",
+      "caution": "Use several repeatable laps to assess setup changes.",
+      "strength_zh": "左舵座舱，前方视野开阔。",
+      "caution_zh": "用多圈稳定圈速评估调校变化。",
+      "note": {
+        "observation_zh": "LMU 调校指南提到了座舱视野，以及发挥车辆极限速度的难度。",
+        "observation": "The LMU setup guide discusses cockpit visibility and the challenge of finding peak pace.",
+        "exercise_zh": "固定一套调校先练稳定松刹，再对比设定。",
+        "exercise": "Keep one setup and practise repeatable brake release before comparing adjustments.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/lmp3-quick-setup-guide/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "ligier-js-p325": {
+      "slug": "ligier-js-p325",
+      "name": "Ligier JS P325",
+      "car_class": "LMP3",
+      "image": "media/cars/ligier-js-p325.webp",
+      "source_url": "https://lemansultimate.com/cars/ligier-js-p325/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2025/09/le-mans-ultimate.exe-Screenshot-2025.09.12-12.23.45.52-scaled.png",
+      "strength": "Lightweight prototype with a turbocharged Toyota V6.",
+      "caution": "Feed in power progressively as you straighten the wheel.",
+      "strength_zh": "轻量化原型车，搭载丰田涡轮增压 V6。",
+      "caution_zh": "方向盘回正时逐步加油。",
+      "note": {
+        "observation_zh": "JS P325 接替 JS P320，并在 2025 年加入 ELMS。",
+        "observation": "The JS P325 succeeded the JS P320 and joined ELMS in 2025.",
+        "exercise_zh": "对比加泰罗尼亚最后一弯的油门接续时机。",
+        "exercise": "Compare throttle pickup through the final corner at Barcelona.",
+        "checked_on": "2026-11-17",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/lmp3-quick-setup-guide/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "chevrolet-camaro-zl1-garage-56": {
+      "slug": "chevrolet-camaro-zl1-garage-56",
+      "name": "Chevrolet Camaro ZL1 (Garage 56)",
+      "car_class": "IC",
+      "aliases": [
+        "Chevrolet Camaro ZL1",
+        "Chevrolet_Camaro_ZL1",
+        "Camaro ZL1 (Garage 56)"
+      ],
+      "image": "media/cars/chevrolet-camaro-zl1-garage-56.webp",
+      "source_url": "https://guide.lemansultimate.com/hc/en-gb/articles/18693238312079-Update-V1-5-release-notes-8th-December",
+      "image_source_url": "https://traxion.gg/wp-content/uploads/2026/12/1920x1080G56_9.jpg",
+      "strength": "Garage 56 stock-car endurance entry.",
+      "strength_zh": "Garage 56 耐力赛特别参赛车型，源自 NASCAR 赛车。",
+      "caution": "Keep IC lap records in their own class.",
+      "caution_zh": "按 IC 组别单独比较圈速与保存个人纪录。",
+      "note": {
+        "observation": "Added in LMU 1.5. Game results identify the car as Chevrolet Camaro ZL1 and its class as Innovative (IC).",
+        "observation_zh": "LMU 1.5 新增。游戏成绩中的车型为 Chevrolet Camaro ZL1，组别为 Innovative，对应 IC。",
+        "exercise": "Compare repeatable braking and throttle transitions on one circuit layout.",
+        "exercise_zh": "在同一布局对比重复制动和油门接续。",
+        "checked_on": "2026-12-08",
+        "applicable_version": null,
+        "source_url": "https://guide.lemansultimate.com/hc/en-gb/articles/18693238312079-Update-V1-5-release-notes-8th-December",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-description"
+      },
+      "recommendations": [],
+      "image_source_page": "https://traxion.gg/nascar-garage-56-chevy-announced-for-le-mans-ultimate/"
+    },
+    "aston-martin-vantage-gte": {
+      "slug": "aston-martin-vantage-gte",
+      "name": "Aston Martin Vantage AMR GTE",
+      "car_class": "GTE",
+      "image": "media/cars/aston-martin-vantage-gte.webp",
+      "source_url": "https://lemansultimate.com/cars/aston-martin-vantage-amr/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Aston-Martin-Vantage-GTE-2.png",
+      "aliases": [
+        "Aston Martin Vantage AMR",
+        "Aston Martin Vantage GTE"
+      ],
+      "strength": "Front-engined GTE racer powered by a turbocharged V8.",
+      "strength_zh": "前置涡轮增压 V8 的 GTE 耐力赛车。",
+      "caution": "GTE specification; compare within the same class and event conditions.",
+      "caution_zh": "按 GTE 规格比较圈速，并保持赛事条件一致。",
+      "note": {
+        "observation": "A separate entry from the Vantage LMGT3; the official reference lists a 4.0-litre V8.",
+        "observation_zh": "与 Vantage LMGT3 独立收录；官方资料标注 4.0 升 V8。",
+        "exercise": "Compare progressive throttle application at the same slow-corner exit.",
+        "exercise_zh": "在同一低速弯出口比较渐进给油的效果。",
+        "checked_on": "2026-12-13",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/aston-martin-vantage-amr/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "chevrolet-corvette-c8-r": {
+      "slug": "chevrolet-corvette-c8-r",
+      "name": "Chevrolet Corvette C8.R",
+      "car_class": "GTE",
+      "image": "media/cars/chevrolet-corvette-c8-r.webp",
+      "source_url": "https://lemansultimate.com/cars/chevrolet-corvette-c8-r/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/C8R-1.png",
+      "aliases": [
+        "Corvette C8.R",
+        "Chevrolet Corvette C8R",
+        "Corvette C8.R GTE",
+        "Chevrolet Corvette C8.R GTE"
+      ],
+      "strength": "A 5.5-litre V8 GTE racer from Corvette Racing.",
+      "strength_zh": "采用 5.5 升 V8 的科尔维特 GTE 赛车。",
+      "caution": "Keep this GTE car separate from the Corvette Z06 LMGT3.R.",
+      "caution_zh": "圈速和车辆图片应与 Corvette Z06 LMGT3.R 分开。",
+      "note": {
+        "observation": "Won the final WEC GTE title in 2023.",
+        "observation_zh": "2023 年赢得 WEC 最后一届 GTE 组冠军。",
+        "exercise": "Compare brake-release timing through one repeatable medium-speed corner.",
+        "exercise_zh": "选取一个中速弯，对比不同松刹时机。",
+        "checked_on": "2026-12-13",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/chevrolet-corvette-c8-r/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "ferrari-488-gte-evo": {
+      "slug": "ferrari-488-gte-evo",
+      "name": "Ferrari 488 GTE Evo",
+      "car_class": "GTE",
+      "image": "media/cars/ferrari-488-gte-evo.webp",
+      "source_url": "https://lemansultimate.com/cars/ferrari-488-gte-evo/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/F488-GTE-1.png",
+      "aliases": [
+        "Ferrari 488 GTE",
+        "Ferrari 488 GTE EVO"
+      ],
+      "strength": "An established GTE platform with a turbocharged V8.",
+      "strength_zh": "采用涡轮增压 V8 的成熟 GTE 赛车平台。",
+      "caution": "Do not merge its records with the Ferrari 296 LMGT3.",
+      "caution_zh": "纪录应与 Ferrari 296 LMGT3 分开统计。",
+      "note": {
+        "observation": "The Evo update debuted in 2018; factory cars won the 2021 and 2022 GTE Pro titles.",
+        "observation_zh": "2018 年获得 Evo 升级，厂队赢得 2021、2022 年 GTE Pro 冠军。",
+        "exercise": "Use clean laps to compare a later brake release against earlier throttle pickup.",
+        "exercise_zh": "用干净圈对比晚松刹与早给油的出口表现。",
+        "checked_on": "2026-12-13",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/ferrari-488-gte-evo/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
+      },
+      "recommendations": []
+    },
+    "porsche-911-rsr-19": {
+      "slug": "porsche-911-rsr-19",
+      "name": "Porsche 911 RSR-19",
+      "car_class": "GTE",
+      "image": "media/cars/porsche-911-rsr-19.webp",
+      "source_url": "https://lemansultimate.com/cars/porsche-911-rsr-19/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/P911-GTE-3.png",
+      "aliases": [
+        "Porsche 911 RSR",
+        "Porsche 911 RSR GTE-19",
+        "Porsche 911 RSR-19 GTE"
+      ],
+      "strength": "A GTE racer with a 4.0-litre flat-six engine.",
+      "strength_zh": "搭载 4.0 升水平对置六缸发动机的 GTE 赛车。",
+      "caution": "The RSR-19 is a different model and class from the 911 GT3 R.",
+      "caution_zh": "RSR-19 与 911 GT3 R 属于不同车型和组别。",
+      "note": {
+        "observation": "Won the Monza and Bahrain GTE rounds in the 2023 WEC season.",
+        "observation_zh": "2023 年 WEC 赛季赢得蒙扎与巴林 GTE 分站。",
+        "exercise": "Compare corner-entry brake release while keeping tyre and fuel conditions close.",
+        "exercise_zh": "保持轮胎与油量条件接近，对比入弯松刹方式。",
+        "checked_on": "2026-12-13",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/cars/porsche-911-rsr-19/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-car-reference"
       },
       "recommendations": []
     }
@@ -3615,7 +3928,8 @@
             ]
           }
         }
-      ]
+      ],
+      "name_zh": "巴塞罗那-加泰罗尼亚赛道"
     },
     "le-mans": {
       "slug": "le-mans",
@@ -6976,6 +7290,99 @@
           }
         }
       ]
+    },
+    "indianapolis": {
+      "slug": "indianapolis",
+      "name": "Indianapolis Road Course",
+      "name_zh": "印第安纳波利斯公路赛道",
+      "location": "Speedway, Indiana, United States",
+      "location_zh": "美国，印第安纳州斯皮德韦",
+      "length_km": "3.905",
+      "length_basis": "LMU 1.5 game result TrackLength",
+      "is_dlc": true,
+      "image": "media/tracks/indianapolis.webp",
+      "source_url": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2026/12/1920x1080IMS_1-1024x576.jpg",
+      "character": "Flat road course with heavy braking and a stop-start infield.",
+      "character_zh": "地势平坦的公路布局，重刹区与内场低速弯相连。",
+      "challenge": "Place the car for the next exit through the infield.",
+      "challenge_zh": "连续内场弯中需要提前安排车位和出弯路线。",
+      "advice": "Compare braking release and throttle pickup over repeatable clean laps.",
+      "advice_zh": "用稳定的干净圈对比松刹和出弯加油时机。",
+      "note": {
+        "observation": "The road course joins US Track Pack 3. The displayed length follows the game record.",
+        "observation_zh": "公路布局加入美国赛道包 3，显示长度按游戏成绩记录取值。",
+        "exercise": "Practise consistent exits from the slow infield corners.",
+        "exercise_zh": "练习在内场慢弯建立稳定的出弯节奏。",
+        "checked_on": "2026-12-08",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-description"
+      },
+      "layouts": [
+        {
+          "name": "Road Course",
+          "name_zh": "公路布局",
+          "length_km": "3.905"
+        }
+      ],
+      "recommendations": []
+    },
+    "watkins-glen": {
+      "slug": "watkins-glen",
+      "name": "Watkins Glen International",
+      "name_zh": "沃金谷赛道",
+      "location": "Watkins Glen, New York, United States",
+      "location_zh": "美国，纽约州沃特金斯格伦",
+      "length_km": "5.455",
+      "length_basis": "LMU 1.5 game result TrackLength; Grand Prix layout",
+      "is_dlc": true,
+      "image": "media/tracks/watkins-glen.webp",
+      "source_url": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/",
+      "image_source_url": "https://lemansultimate.com/wp-content/uploads/2026/12/1920x1080WG_1-1024x576.jpg",
+      "character": "Fast elevation changes, the Esses, and the Boot on the full circuit.",
+      "character_zh": "高速起伏与连续 S 弯构成主要节奏，完整布局包含靴形赛段。",
+      "challenge": "Barriers stay close through the fast sequences.",
+      "challenge_zh": "高速组合弯的护墙较近，需要控制入弯位置与修正幅度。",
+      "advice": "Build pace progressively through the Esses.",
+      "advice_zh": "在 S 弯逐步增加速度，并对比连续圈的稳定性。",
+      "note": {
+        "observation": "Grand Prix and Short layouts launch together. The displayed length follows the game Grand Prix record.",
+        "observation_zh": "首发包含大奖赛和短布局，卡片长度按游戏大奖赛布局成绩记录取值。",
+        "exercise": "Learn each layout separately and compare only matching layouts.",
+        "exercise_zh": "分别熟悉两种布局，按相同布局比较圈速。",
+        "checked_on": "2026-12-08",
+        "applicable_version": null,
+        "source_url": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/",
+        "source_name": "Le Mans Ultimate / Studio 397",
+        "basis": "official-description"
+      },
+      "layouts": [
+        {
+          "name": "Grand Prix",
+          "name_zh": "大奖赛布局",
+          "length_km": "5.455"
+        },
+        {
+          "name": "Short",
+          "name_zh": "短布局"
+        }
+      ],
+      "recommendations": []
     }
+  },
+  "supplement": {
+    "version": "2026.12.08",
+    "game_reference": "V1.5",
+    "checked_on": "2026-12-08",
+    "source_url": "https://guide.lemansultimate.com/hc/en-gb/articles/18693238312079-Update-V1-5-release-notes-8th-December",
+    "tracks": [
+      "indianapolis",
+      "watkins-glen"
+    ],
+    "cars": [
+      "chevrolet-camaro-zl1-garage-56"
+    ]
   }
 }

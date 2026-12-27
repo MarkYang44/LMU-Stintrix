@@ -10,12 +10,12 @@
   "images": [
     {
       "file": "src/guide/media/cars/aston-martin-vantage-lmgt3.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/Aston-3-1024x576.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/1920x1080Aston_3-1.jpg",
       "official_page": "https://lemansultimate.com/cars/aston-martin-vantage-amr-lmgt3/"
     },
     {
       "file": "src/guide/media/cars/bmw-m4-lmgt3.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/12/Le-Mans-Ultimate-Screenshot-2026.06.03-09.42.22.99-1024x576.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/11/BMW-46.png",
       "official_page": "https://lemansultimate.com/cars/bmw-m4-lmgt3/"
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "file": "src/guide/media/cars/mclaren-720s-lmgt3-evo.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/11/McLaren-70-3-1024x576.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/11/McLaren-70.png",
       "official_page": "https://lemansultimate.com/cars/mclaren-720s-lmgt3-evo/"
     },
     {
@@ -55,12 +55,12 @@
     },
     {
       "file": "src/guide/media/cars/porsche-911-gt3-r.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/Lm100-Screenshot-2025.02.13-13.57.39.75-1024x576.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/02/1920x1080Porsche_3.jpg",
       "official_page": "https://lemansultimate.com/cars/porsche-911-gt3-r/"
     },
     {
       "file": "src/guide/media/cars/alpine-a424.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Alpine-Solo-LM-19-1024x576.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Alpine-Solo-LM-7-1.png",
       "official_page": "https://lemansultimate.com/cars/alpine-a424/"
     },
     {
@@ -70,7 +70,7 @@
     },
     {
       "file": "src/guide/media/cars/bmw-m-hybrid-v8.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Le-Mans-Ultimate-Screenshot-2026.06.03-10.47.35.97-1024x576.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/06/BMW-M-HY-V8-Art-Car-67-2.png",
       "official_page": "https://lemansultimate.com/cars/bmw-m-hybrid-v8/"
     },
     {
@@ -95,7 +95,7 @@
     },
     {
       "file": "src/guide/media/cars/isotta-fraschini-tipo-6.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Desktop-Screenshot-2024.09.10-11.27.29.51.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Desktop-Screenshot-2024.09.10-11.05.55.52-1.png",
       "official_page": "https://lemansultimate.com/cars/isotta-fraschini-tipo-6/"
     },
     {
@@ -105,7 +105,7 @@
     },
     {
       "file": "src/guide/media/cars/peugeot-9x8.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Peugeot-9X8-4.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Peugeot-9X8-6.png",
       "official_page": "https://lemansultimate.com/cars/peugeot-9x8/"
     },
     {
@@ -125,7 +125,7 @@
     },
     {
       "file": "src/guide/media/cars/vanwall-vandervell-680.webp",
-      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Vanwall-7.png",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Vanwall-6.png",
       "official_page": "https://lemansultimate.com/cars/vanwall-vandervell-680/"
     },
     {
@@ -217,33 +217,105 @@
       "file": "src/guide/media/tracks/long-beach.webp",
       "source_url": "https://mcusercontent.com/d64b6e298cfffd4e86ce086a4/images/75e22a61-9950-a555-cecb-5d7ae3dc189b.jpg",
       "official_page": "https://lemansultimate.com/le-mans-ultimate-adds-second-us-track-pack-dlc-alongside-elms-2026-season-liveries/"
+    },
+    {
+      "file": "src/guide/media/cars/oreca-07-gibson.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Oreca-07-LMP2-4-1024x576.png",
+      "official_page": "https://lemansultimate.com/cars/oreca-07-gibson/"
+    },
+    {
+      "file": "src/guide/media/cars/oreca-07-gibson-2024.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/09/Desktop-Screenshot-2024.09.09-13.15.34.40-1024x576.png",
+      "official_page": "https://lemansultimate.com/cars/oreca-07-gibson-2024/"
+    },
+    {
+      "file": "src/guide/media/cars/oreca-07-elms.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/09/1920x1080ELMS_3-1024x576.jpg",
+      "official_page": "https://lemansultimate.com/lmu-adds-first-elms-content-and-custom-livery-upgrades/"
+    },
+    {
+      "file": "src/guide/media/cars/adess-ad25.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2026/07/Le-Mans-Ultimate-Screenshot-2026.06.03-11.38.20.15-scaled.png",
+      "official_page": "https://lemansultimate.com/cars/adess-03/"
+    },
+    {
+      "file": "src/guide/media/cars/duqueine-d09.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2026/07/Duqueine-D09-16-scaled.png",
+      "official_page": "https://lemansultimate.com/cars/duqueine-d09/"
+    },
+    {
+      "file": "src/guide/media/cars/ginetta-g61-lt-p325-evo.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/12/Ginetta_KA-12-1024x576.png",
+      "official_page": "https://lemansultimate.com/cars/ginetta-g61-lt-p325-evo/"
+    },
+    {
+      "file": "src/guide/media/cars/ligier-js-p325.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2025/09/le-mans-ultimate.exe-Screenshot-2025.09.12-12.23.45.52-scaled.png",
+      "official_page": "https://lemansultimate.com/cars/ligier-js-p325/"
+    },
+    {
+      "file": "src/guide/media/tracks/indianapolis.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2026/12/1920x1080IMS_1-1024x576.jpg",
+      "official_page": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/"
+    },
+    {
+      "file": "src/guide/media/tracks/watkins-glen.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2026/12/1920x1080WG_1-1024x576.jpg",
+      "official_page": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/"
+    },
+    {
+      "file": "src/guide/media/cars/chevrolet-camaro-zl1-garage-56.webp",
+      "source_url": "https://traxion.gg/wp-content/uploads/2026/12/1920x1080G56_9.jpg",
+      "official_page": "https://guide.lemansultimate.com/hc/en-gb/articles/18693238312079-Update-V1-5-release-notes-8th-December",
+      "source_page": "https://traxion.gg/nascar-garage-56-chevy-announced-for-le-mans-ultimate/",
+      "credit": "Le Mans Ultimate / Studio 397; published by Traxion"
+    },
+    {
+      "file": "src/guide/media/cars/aston-martin-vantage-gte.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/Aston-Martin-Vantage-GTE-2.png",
+      "official_page": "https://lemansultimate.com/cars/aston-martin-vantage-amr/"
+    },
+    {
+      "file": "src/guide/media/cars/chevrolet-corvette-c8-r.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/C8R-1.png",
+      "official_page": "https://lemansultimate.com/cars/chevrolet-corvette-c8-r/"
+    },
+    {
+      "file": "src/guide/media/cars/ferrari-488-gte-evo.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/F488-GTE-1.png",
+      "official_page": "https://lemansultimate.com/cars/ferrari-488-gte-evo/"
+    },
+    {
+      "file": "src/guide/media/cars/porsche-911-rsr-19.webp",
+      "source_url": "https://lemansultimate.com/wp-content/uploads/2024/02/P911-GTE-3.png",
+      "official_page": "https://lemansultimate.com/cars/porsche-911-rsr-19/"
     }
   ],
   "asset_hashes": {
-    "src/guide/media/cars/aston-martin-vantage-lmgt3.webp": "04ee7b125f12871996f7902a01ca58226211783a838e1990fa3e9e1e57bc9758",
-    "src/guide/media/cars/bmw-m4-lmgt3.webp": "dfcb7bc36d3e7481ad50e1365f1076e669870514c98e2828f3af482e2db92d21",
+    "src/guide/media/cars/aston-martin-vantage-lmgt3.webp": "62637291b3643a30bb3dc95e52e82be32b86e91ebeaefdbe16413ba050ba8920",
+    "src/guide/media/cars/bmw-m4-lmgt3.webp": "822a88a469e6e0573940fff788ada9e620431784faddaf0963d2e14e09ae78fc",
     "src/guide/media/cars/corvette-z06-lmgt3-r.webp": "c5cec8af2548dbb8cedc0db79e8d3e11a45a7e70526a81d41677339ba4603952",
     "src/guide/media/cars/ferrari-296-lmgt3.webp": "afdc0c8124bd5bfdc4c103054927ce3b89a547edb17371fbbec620650ea314bc",
     "src/guide/media/cars/ford-mustang-lmgt3.webp": "c16d1804019668b3e840e947559406bc3a847d6e066c414b9a49865c3f638f32",
     "src/guide/media/cars/lamborghini-huracan-lmgt3-evo2.webp": "f0045f33bc74153235ed3491295f1ce0a2d5b954f3a88fbc72577cbcb44da57f",
     "src/guide/media/cars/lexus-rc-f-lmgt3.webp": "a47dec092fd237a3702ca5827f574b4bc99752d74ab0e7d4cb91e0e15c8e292e",
-    "src/guide/media/cars/mclaren-720s-lmgt3-evo.webp": "babec6b1ce9d50c63e6dd3b898a2fc96b8ef2add28749a38b9ac9979a4dc3323",
+    "src/guide/media/cars/mclaren-720s-lmgt3-evo.webp": "0979f9465edc7e876bb5a1332c378100c3e05cc0e79b321a31e7772f3d8920e8",
     "src/guide/media/cars/mercedes-amg-lmgt3.webp": "b07a20c16ec3c0116008191a0435660c580b190cfcafeb9fe08717f348f1b839",
-    "src/guide/media/cars/porsche-911-gt3-r.webp": "bf1e70eb2027501ac7e512f9de825504fc93723ad91b456cd68d9e1f8601fdd2",
-    "src/guide/media/cars/alpine-a424.webp": "b220f7e324bcd9efa422f2f4ba8678ef74316523d3762d00fd380fac08bd600c",
+    "src/guide/media/cars/porsche-911-gt3-r.webp": "25edfb7d32a206dabff6aa0fed03ebf6c521d8579360f811b1847f8db058fd29",
+    "src/guide/media/cars/alpine-a424.webp": "763765452605eb39e9e793c8868710c0af4558f07fd93eb0ccc73b2cb42aa0b6",
     "src/guide/media/cars/aston-martin-valkyrie-amr-lmh.webp": "77863b7cd5ef9141f49b8f60b6170ba2f46e072fdeefe283fc11fe046c048ad0",
-    "src/guide/media/cars/bmw-m-hybrid-v8.webp": "d1c2b85920e6ec8b44d8d9759492aa28e578b7b6d3b78ea87a88b85dc14ea077",
+    "src/guide/media/cars/bmw-m-hybrid-v8.webp": "d7deafa3ff58ef5fb1c795018a7c597cdac02961c73aee8e18f06b70499f1677",
     "src/guide/media/cars/cadillac-v-series-r.webp": "5d8712721429b59c73ff367d74cd46b8b2af45648a9f072cc4df7eb18b352f48",
     "src/guide/media/cars/ferrari-499p.webp": "adfe9288115efc902ae73dbc07ec0837bc22441c1880734aeb493f49df3f7bf4",
     "src/guide/media/cars/genesis-gmr-001.webp": "ae2e6761a65ffe3fd8490283a03845bdd814343b907697629feda8491446a51a",
     "src/guide/media/cars/glickenhaus-scg-007.webp": "2e790b0b487ad119ff702415b3ccb8412fc4c27f110a8999e7b5df4c9f6db25b",
-    "src/guide/media/cars/isotta-fraschini-tipo-6.webp": "5a63bec545423887e9a762d95413c51e60902fa2f0f49ac2f453bb92335bfc0d",
+    "src/guide/media/cars/isotta-fraschini-tipo-6.webp": "378434c9b09f22a51289f48ab4837c8bd867dfdb3f245d2fdcc17ae249ee8ccb",
     "src/guide/media/cars/lamborghini-sc63.webp": "eeeefbfc1af6c761fcde01ef1104f0242a3585007defbeaeb27e0a4ebcf53f42",
-    "src/guide/media/cars/peugeot-9x8.webp": "d659c5bef746e20e084a2bc348c436897244122ecd238537cded9c15e3c6c589",
+    "src/guide/media/cars/peugeot-9x8.webp": "91c5c8490db66b5a3bb6a5fbc572f9c2e13485c624d084cd3ad38de295dc0406",
     "src/guide/media/cars/peugeot-9x8-2024.webp": "7dabc8cdd9f6a0e504bf2fe95f73f9db2f25d9d31ae8d283bb7b77935b0b600f",
     "src/guide/media/cars/porsche-963.webp": "ede1e3bbb78c47036a4f23631a72dbb804b464e702ecbabab1cdb042a3d32a2d",
     "src/guide/media/cars/toyota-gr010-hybrid.webp": "9d5a67441f7e6fde648160e8ec4bf3a6c5f20fd14ca2c3b6d1cd664810f8c5b3",
-    "src/guide/media/cars/vanwall-vandervell-680.webp": "74fd834e1fa0d948330e58d5d916fcaf771b184caddbb870ea942e7bfa499ccd",
+    "src/guide/media/cars/vanwall-vandervell-680.webp": "73f02bde5040f9f6c9dffbbc2ce869b5837cac5bb98640c1ef003e2897c207d4",
     "src/guide/media/tracks/bahrain.webp": "12ac7b9ccad247b06f1d0002a426f55dbfff2417bb74fec70f4e28d52b01b99d",
     "src/guide/media/tracks/barcelona.webp": "d216d46bb04f4061c822bb1bb86c5498438c15fa483fcbde7869d68a98ff1bf9",
     "src/guide/media/tracks/le-mans.webp": "42e722bf7cdf8338891fe2fdb20c9f7ea51f5a8562f3f479341ae3f72eb6d0bd",
@@ -261,6 +333,20 @@
     "src/guide/media/tracks/spa.webp": "9dbc90a91c564b6532e96b07badf7c1a622672c3680d0f73f1525b61df2fcc0e",
     "src/guide/media/tracks/laguna-seca.webp": "3db615a5ba0943b54ad306a5a8d2fe680fe4cbc9cba9cc7afff5ab798aaee96e",
     "src/guide/media/tracks/road-atlanta.webp": "8a59fed06335677e371510cc2041f1872ac514575a043317f5817613d82cdb31",
-    "src/guide/media/tracks/long-beach.webp": "02f2dfce0b3e70f3ec18f80ac32d023508766eb69d34c375d1ca7bb7394719e6"
+    "src/guide/media/tracks/long-beach.webp": "02f2dfce0b3e70f3ec18f80ac32d023508766eb69d34c375d1ca7bb7394719e6",
+    "src/guide/media/cars/oreca-07-gibson.webp": "7d492f6ccc6eaa68bf974f299679bb05831466d94e11dd8edd6663db54a44b71",
+    "src/guide/media/cars/oreca-07-gibson-2024.webp": "3dcf7ce93bc9a301756734ec824ffa57834a061401fc429eadf2fa15d5c3a409",
+    "src/guide/media/cars/oreca-07-elms.webp": "aa92be2b3981c241866e020ff9595d160d07b1d08ee296cd2720a5d7417244e7",
+    "src/guide/media/cars/adess-ad25.webp": "d50ff7f3f0a7ff0940130b5225427985e21df86eb231ffbe3eef1ba89831242a",
+    "src/guide/media/cars/duqueine-d09.webp": "e08d9c3a61e73638e86a7c9c8c94f1bf1a6453111dafcbdb9cebded87b1951fa",
+    "src/guide/media/cars/ginetta-g61-lt-p325-evo.webp": "28b225311475c128571959e3e57cd2f794b11b7fe1df8ff89936da672d83394b",
+    "src/guide/media/cars/ligier-js-p325.webp": "271940744e217b83e1370cdad4d06082ab3f8772d4cff0391274bc5462f4a185",
+    "src/guide/media/tracks/indianapolis.webp": "0ef29b5c57cef04e457e0080a11176baec65969bcb8be1b4c666dad6ce4089e6",
+    "src/guide/media/tracks/watkins-glen.webp": "be7b4ba3844d24a3b9cade4bb6e673135fbed6272d0fd615fda33d1761838254",
+    "src/guide/media/cars/chevrolet-camaro-zl1-garage-56.webp": "4d1771b0eb65756eea0cd13f31fcd8f44f669a9fce2760f7087e0d9833fc7737",
+    "src/guide/media/cars/aston-martin-vantage-gte.webp": "2a0cb5b9573eeb6958d775f9f5d27ba43fb7548e4303113882a8ee3d9588de4d",
+    "src/guide/media/cars/chevrolet-corvette-c8-r.webp": "11b5717a087bdac71c4faadbf210287ce4c51fc6c540aaba6e339f74e7ea9f78",
+    "src/guide/media/cars/ferrari-488-gte-evo.webp": "5223b2149227fe654db57760bb9211f67b509b7e46f7abae79f1ff377cea63c7",
+    "src/guide/media/cars/porsche-911-rsr-19.webp": "18d1f7e975bbe99bd3df2ad41ae1b0f743956af83f08ca48b56208655b4ebabd"
   }
 }

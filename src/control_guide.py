@@ -66,8 +66,9 @@ class GuidePage:
         # Search and the filter toggle live in the fixed toolbar (install_actions).
         self.search_field=self.search_entry=self.filter_button=None
         self.query_trace=query.trace_add('write',lambda *_:self.remember_query())
-        class_values={tr('全部组别','All classes'):'','LMGT3':'LMGT3','Hypercar':'Hypercar'}
-        car_values={tr('全部车型','All cars'):'',**{item['name']:item['slug'] for item in self.library.data['cars'].values()}}
+        class_values={tr('全部组别','All classes'):'',**{name:name for name in self.library.class_options(self.view)}}
+        car_slugs=self.library.data['cars'] if self.view=='cars' else {rec['car_slug'] for rec in self.library.recommendations.values()}
+        car_values={tr('全部车型','All cars'):'',**{item['name']:item['slug'] for item in self.library.data['cars'].values() if item['slug'] in car_slugs}}
         favorite_values={tr('全部内容','All content'):'',tr('收藏的车型','Favorite cars'):'cars'}
         if self.view=='tracks':favorite_values[tr('收藏的赛道','Favorite circuits')]='tracks'
         # The filter panel keeps its card; a plain frame around it lets it open with motion.
@@ -100,7 +101,9 @@ class GuidePage:
         self.filter_chips=Chips(body,self.remove_filter,self.focus_search)
         self.metadata=tk.Frame(body,bg=T.BG)
         self.cards.text(self.metadata,f"GTD {self.library.data['content_version']} · {self.library.data['updated']} · "+tr('资料参考：','Reference: ')+self.library.data['game_reference'],9,T.MUTED)
-        self.cards.text(self.metadata,tr('实测验证：','Build-validated: ')+f"{self.library.data['validated_recommendations']}/{self.library.data['total_recommendations']} · "+tr('文字来自 GTD；图片来源 Le Mans Ultimate / Studio 397。保留原资料日期和未验证标记。','Content adapted from GTD; artwork credited to Le Mans Ultimate / Studio 397. Original dates and unverified markers retained.'),9,T.MUTED)
+        self.cards.text(self.metadata,tr('实测验证：','Build-validated: ')+f"{self.library.data['validated_recommendations']}/{self.library.data['total_recommendations']} · "+tr('赛道建议来自 GTD。新增原型车资料与图片来源见车型卡片。','Circuit recommendations are from GTD. See each car card for prototype references and artwork credits.'),9,T.MUTED)
+        supplement=self.library.data.get('supplement')
+        if supplement:self.cards.text(self.metadata,tr('补充资料','Additional content')+f" · {supplement['game_reference']} · {supplement['checked_on']}",9,T.MUTED)
         if self.state.get('metadata'):
             self.metadata.pack(fill='x',pady=(px(body,8),0));self.metadata_button.configure(text=tr('资料说明 ▾','About this data ▾'))
         # The comparison tray rests under the document (the shell's tray): what

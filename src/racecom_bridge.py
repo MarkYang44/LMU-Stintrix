@@ -48,7 +48,7 @@ def adapt(model):
         start_place=summary.get('grid_place'),finish_place=None if finish_text else summary.get('finish_place'),
         observed_finish_place=summary.get('finish_place'),finish_flag=finish_flag,stintrix_finish_text=finish_text,
         stintrix_position_cards=dict(start=start_text,finish=end_text) if start_text else None,
-        vehicle_class=summary.get('vehicle_class',''),
+        vehicle_class='IC' if str(summary.get('vehicle_class') or meta.get('vehicle_class','')).casefold() in ('ic','innovative') else summary.get('vehicle_class',''),
         session_best_lap=summary.get('session_best_lap'),session_best_driver=summary.get('session_best_driver',''),
         impact_count=summary.get('impact_count') if model['scoring_available'] else '未知',
         # This is explicitly an estimate, never a Race Control warning count.

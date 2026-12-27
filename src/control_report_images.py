@@ -82,7 +82,8 @@ class ReportViewer:
     def sync(self):
         job=getattr(self.app,'image_report_job',None);ready=self.viewport.image is not None
         for key in ('width','all','one','minus','plus'):self.buttons[key].configure(state='normal' if ready else 'disabled')
-        self.buttons['generate'].configure(state='disabled' if job else 'normal')
+        from session_retention import retained
+        self.buttons['generate'].configure(state='disabled' if job or retained(self.folder) else 'normal')
         for name in NAMES:self.buttons[name].configure(selected=name==self.name)
         self.feedback.busy('generation',bool(job and job['folder']==self.folder))
     def view_changed(self):

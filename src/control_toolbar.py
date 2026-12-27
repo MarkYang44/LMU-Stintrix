@@ -36,6 +36,7 @@ def install(app):
         from control_event_filters import edit_note
         from control_split_checks import show as split_checks
         from control_delete import remove
+        from control_retention import slim,ready,open_directory
         from control_participation import edit as edit_mode,eligible
         count=lambda:len(app.tree.selection()) if app.tree else 0
         single=lambda:count()==1;any_selected=lambda:count()>0
@@ -52,7 +53,9 @@ def install(app):
             MenuAction('copy-rows','复制选中行',lambda:app.tree.copy_rows(),'复制',any_selected,'Ctrl+C；复制显示列，可粘贴到表格',visible=any_selected),
             MenuAction('fastest','查看最快圈',lambda:app.report('fastest_lap.html'),'查看与对比',single,'选择 1 场赛事，查看最快完整圈'),
             MenuAction('compare','跨场最快圈对比',app.compare_sessions,'查看与对比',lambda:count()==2,'选择 2 场同布局赛事进行对比'),
+            MenuAction('folder','赛事目录',lambda:open_directory(app),'查看与对比',single,'打开选中赛事所在目录'),
             MenuAction('export','导出赛事包',app.export_package,'整理与管理',any_selected,'可批量导出已选赛事，保留原始记录'),
+            MenuAction('slim','赛事包瘦身',lambda:slim(app),'整理与管理',lambda:any_selected() and ready(app),'仅保留两张报告图片及有效最快圈；先预览并确认',True),
             MenuAction('note','收藏与标签',lambda:app.with_selection(lambda v:edit_note(app,v[0],app.refresh)),'整理与管理',single,'选择 1 场赛事，编辑收藏、标签与备注'),
             MenuAction('mode','更正参赛方式',lambda:app.with_selection(lambda v:edit_mode(app,v,app.refresh),None),'整理与管理',lambda:any_selected() and all(eligible(app,app.items[int(i)]) for i in app.tree.selection()),'支持多选；默认仅更正未知记录'),
             MenuAction('split','检查疑似拆分',lambda:split_checks(app),'整理与管理',hint='检查是否存在同场拆分记录'),

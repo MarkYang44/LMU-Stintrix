@@ -4,7 +4,7 @@ import i18n
 
 NAMES=(
     ('巴林国际赛道',('Bahrain','Bahrain International Circuit','Sakhir')),
-    ('巴塞罗那-加泰罗尼亚赛道',('Circuit de Barcelona-Catalunya','Barcelona','Barcelona Catalunya')),
+    ('巴塞罗那-加泰罗尼亚赛道',('Circuit de Barcelona-Catalunya','Circuit de Barcelona','Barcelona','Barcelona Catalunya')),
     ('勒芒·萨尔特赛道',('Circuit de la Sarthe','Le Mans','Le Mans Circuit')),
     ('保罗·里卡尔赛道',('Circuit Paul Ricard','Paul Ricard')),
     ('美洲赛道',('Circuit of the Americas','COTA')),
@@ -22,6 +22,8 @@ NAMES=(
     ('拉古纳塞卡赛道',('WeatherTech Raceway Laguna Seca','Laguna Seca')),
     ('亚特兰大之路赛道',('Road Atlanta','Michelin Raceway Road Atlanta')),
     ('长滩街道赛道',('Long Beach','Grand Prix of Long Beach')),
+    ('印第安纳波利斯公路赛道',('Indianapolis Road Course','Indianapolis Motor Speedway','Indianapolis')),
+    ('沃金谷赛道',('Watkins Glen International','Watkins Glen','WatkinsGlen')),
 )
 
 
@@ -66,8 +68,8 @@ def layout_label(track,name):
         break
     token=key(variant)
     if 'monza' in key(track) and token in ('gp','grandprix','grandprixcircuit'):return i18n.tr('大奖赛布局（减速弯）')
-    aliases={'gp':'大奖赛布局','grandprix':'大奖赛布局','grandprixcircuit':'大奖赛布局','short':'短布局','shortcircuit':'短布局',
-        'international':'国际布局','national':'国家布局','endurance':'耐力布局','oval':'椭圆布局',
+    aliases={'gp':'大奖赛布局','grandprix':'大奖赛布局','grandprixcircuit':'大奖赛布局','short':'短布局','shortcircuit':'短布局','roadcourse':'公路布局',
+        'international':'国际布局','national':'国家布局','nationalcircuit':'国家布局','endurance':'耐力布局','oval':'椭圆布局',
         'nochicane':'无减速弯布局','withoutchicane':'无减速弯布局','withchicane':'减速弯布局','chicane':'减速弯布局'}
     if token in aliases:return i18n.tr(aliases[token])
     if variant:return variant

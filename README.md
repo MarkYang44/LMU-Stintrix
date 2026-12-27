@@ -9,7 +9,7 @@ English | [简体中文](README.zh-CN.md)
 
 A local telemetry HUD and lap analysis toolkit for **Le Mans Ultimate** and **Assetto Corsa EVO**.
 
-Choose **LMU** or **AC EVO** in the control center. Both share the industrial interface, input HUD, shortcuts, recording and lossless archives; each simulator keeps its own sessions, settings and records. [Supported features and switching](docs/SIMULATORS.md)
+Choose **LMU** or **AC EVO** under the Stintrix logo. Record and review on Windows, or import your sessions for offline analysis on Mac. Each simulator keeps its own sessions, settings and records. [Supported features and switching](docs/SIMULATORS.md)
 
 See your inputs while driving. Compare braking, throttle application, and pace afterward. Keep a history of your progress.
 
@@ -18,19 +18,19 @@ See your inputs while driving. Compare braking, throttle application, and pace a
 ![macOS arm64](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-555555)
 [![MIT License](https://img.shields.io/badge/license-MIT-668B28)](LICENSE)
 
-**[Download Windows x64 · v0.4.4](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.4/LMU-Stintrix-v0.4.4-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.4/LMU-Stintrix-v0.4.4-macos-arm64.dmg) · [Mac guide](docs/MACOS.md) · [Other releases](https://github.com/MarkYang44/LMU-Stintrix/releases/latest)
+**[Download Windows x64 · v0.4.11](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip)** · [macOS Apple Silicon · DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) · [Mac guide](docs/MACOS.md) · [Other releases](https://github.com/MarkYang44/LMU-Stintrix/releases)
 
 ## Overview
 
-**macOS offline edition:** Apple Silicon Macs can import Windows Stintrix session folders, ZIP / 7z archives and LMU telemetry, then use the shared analysis, lap comparison, charts, reports and personal records. Its native `.app` keeps the industrial interface and removes capture/HUD/game-connection controls. Data stays outside the application. [Mac installation, compatibility and build guide](docs/MACOS.md) · [macOS Release](https://github.com/MarkYang44/LMU-Stintrix/releases/tag/v0.4.4). Windows retains all live features. Mac builds are ad-hoc signed; Developer ID notarization is a separate distribution step.
+**Windows** reads the selected game's shared memory without DLL injection or game-file changes. Watch your inputs on the HUD, record laps automatically and open a report after the session.
 
-Stintrix brings live driving feedback, automatic recording, and post-session analysis into one desktop app. Review complete laps from the same layout, compare your inputs and lap times, then revisit personal records as you practice.
+**macOS** on Apple Silicon imports Windows session folders, ZIP / 7z packages and LMU telemetry for offline analysis. The app leaves out live capture, HUD and game controls. Your library stays outside the app. [Mac installation and compatibility](docs/MACOS.md)
 
-It reads the selected game's shared memory without DLL injection or game-file changes. English and Simplified Chinese menus, dark and light themes, and local reports are included. Your recordings stay on your computer. Available analysis depends on the simulator and recorded channels.
+Both editions share the yellow-accented control center, English and Simplified Chinese menus, light and dark themes, lap comparison, reports and personal records. Available analysis depends on the simulator and recorded channels.
 
 ## Screenshots
 
-Real LMU windows captured from v0.4.4 at 100 % interface scale, using generated sample sessions and the built-in DEMO, not actual driving results. The clean HUD uses language-neutral graphics. [Capture details](docs/screenshots/README.md).
+Real LMU windows captured from v0.4.11 at 100 % interface scale, using generated sample sessions and the built-in DEMO, not actual driving results. The clean HUD uses language-neutral graphics. [Capture details](docs/screenshots/README.md).
 
 <table>
   <tr>
@@ -59,12 +59,14 @@ Real LMU windows captured from v0.4.4 at 100 % interface scale, using generated 
 - Automatic qualifying / timed-session and race recording; practice recording is optional, including EVO free roam.
 - Lossless telemetry storage, CSV export, searchable sessions, and ZIP / 7z session packages.
 - Background reports with per-step status and failed-task retry; EVO defers report generation and compression until capture stops.
-- Batch online / offline corrections keep original recordings intact; source folders and selection actions are available from the session menu.
+- Correct online / offline labels in batches without changing the recordings. Select a session in **Session review** and choose **More → Session folder** to find its files on disk.
+- To free up space, export a full backup before using **More → Slim session**. Preview the savings, then confirm to keep the lap sheet and race log PNGs plus the verified fastest valid lap, if available, at original precision. This permanently removes the other files in the session folder.
 
 ### Understand lap differences
 
-- Compare valid complete laps from the same track layout, within or across sessions.
-- LMU provides distance-aligned inputs, speed, time differences, and recorded trajectories. EVO provides complete recorded input curves and game-reported lap-time differences, with zoom, pan, and original sample readouts.
+- In LMU, check three or more sessions and open **Lap A / Lap B** to pick each session and valid lap yourself. You can also compare two laps from one session. Matching Spa and Spa Endurance records are eligible when the layout and length agree.
+- LMU aligns inputs, speed and time differences by distance and shows recorded trajectories. Each lap keeps its letter and line pattern when you change the reference. Tap the chart or use the arrow keys to inspect a point, **+ / −** to zoom and **Home** to reset. [Comparison guide](docs/USAGE.md)
+- EVO shows full input curves and game-reported lap-time differences, with zoom, pan and original sample readouts.
 - Compare saved session bests directly, with 2–6 EVO sessions on the same layout. Selecting 3–6 EVO sessions makes this the main comparison action. Reopen A/B with your previous track, sessions, and valid-lap choices; both simulators keep this context separate and recheck current lap availability. EVO also has a separate action to reopen the last multi-lap page generated during the current app session.
 - EVO's lap overview shows valid-lap counts, best, median and variation, with single-lap curves, A/B and 3–6-lap overlays. Select one usable lap to compare it with the session best, even when that best lap is filtered out. Selected usable laps show their observed mean, best, slowest and variation, without condition correction. Mixed selections offer **Keep selected usable laps** before comparison or export. Export up to six full-telemetry CSVs, or export the current filtered and sorted lap-time list. Open it from personal records/history; double-click or Enter activates selected laps. The optional rhythm chart locates its source lap, and consecutive-run actions preview and select the fastest 3- or 5-lap window without bridging gaps.
 
@@ -81,6 +83,7 @@ Real LMU windows captured from v0.4.4 at 100 % interface scale, using generated 
 - Personal bests and record history for both simulators: LMU by layout and vehicle class, EVO by layout and specific model.
 - EVO record details show available facts, without unknown placeholders or repeated model names. Car and track photos sit side by side on wide windows and stack on narrow ones; input curves follow below.
 - Lap sheets, race logs, and locally exported achievement cards. LMU also supports confirmed class podiums and read-only game-result XML integration.
+- Browse 20 LMU circuits and 36 cars, including Indianapolis, Watkins Glen, the Garage 56 Camaro (IC) and all four GTE cars.
 - EVO car galleries filter by brand and category, with two-car comparison that keeps your selections and browsing position. Track cards show verified layouts and available official circuit maps. Artwork downloads are optional and stay local.
 
 ### Review video inputs · Experimental
@@ -90,11 +93,17 @@ Real LMU windows captured from v0.4.4 at 100 % interface scale, using generated 
 
 ## Installation
 
-1. [Download the Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.4/LMU-Stintrix-v0.4.4-windows-x64.zip), or browse [other releases](https://github.com/MarkYang44/LMU-Stintrix/releases/latest).
+**Mac** · Download the [Apple Silicon DMG](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.dmg) or [app ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-macos-arm64.zip) and copy **LMU-Stintrix.app** to **Applications**. The app is ad-hoc signed and not notarized. See the [first-launch instructions](docs/MACOS.md).
+
+**Windows**
+
+1. [Download the Windows x64 ZIP](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/LMU-Stintrix-v0.4.11-windows-x64.zip).
 2. Extract the entire archive into a writable folder.
 3. Run **`LMU-Stintrix.exe`**.
 
-No Python installation is required. Keep `_internal` beside the EXE; relocate the whole folder together. Preserve `data/` and your settings when updating.
+Keep `_internal` beside the EXE. Move the whole folder together and preserve `data/` and your settings when updating.
+
+Neither download requires Python. Verify your file against [SHA256SUMS.txt](https://github.com/MarkYang44/LMU-Stintrix/releases/download/v0.4.11/SHA256SUMS.txt).
 
 <details>
 <summary>Run from source</summary>
@@ -107,6 +116,10 @@ Source setup uses **Python 3.13 x64 with Tcl/Tk**. The script can install it thr
 
 ## Quick start
 
+**Mac** · Choose the matching game, then import a Windows session package or folder in **Session review**. Open a session to inspect laps or select two for comparison.
+
+**Windows**
+
 1. Open Stintrix and select **LMU** or **AC EVO** under the logo at the top left. For LMU, enable **Settings → Gameplay → Enable Plugins** in the game.
 2. Click **Start recording**. Use **中文 / EN** at the bottom of the sidebar to switch the menu language.
 3. Enter the track in windowed or borderless mode.
@@ -117,7 +130,7 @@ Use **Stop & save** to hide the HUD and finish saving in the background. Switchi
 
 ## Compatibility and data sources
 
-- **Target platform:** Windows 10 / 11 x64. Builds and validation use Windows x64 with Python 3.13; the selected game must also meet its own system requirements.
+- **Platforms** · Windows 10 / 11 x64 for live recording and analysis, or macOS 13 or later on Apple Silicon for offline analysis. The game must meet its own system requirements on Windows.
 - **LMU live data:** native `LMU_Data` shared memory through the bundled [pyLMUSharedMemory SDK](THIRD_PARTY_NOTICES.md#pylmusharedmemory).
 - **EVO live data:** read-only `Local\acevo_pmf_*` shared memory. Physics and HUD channels remain distinct; unavailable clocks, conditions, and results remain blank.
 - **Saved data:** separate Stintrix libraries and archives for each game. Native `.duckdb` and game-result XML import are LMU features; archives from the other game require switching modes first.
@@ -133,7 +146,7 @@ Under active development. EVO shared-memory fixtures, storage round trips, and U
 
 ## Privacy
 
-Telemetry stays on your computer, reports are generated locally, and there is no automatic telemetry upload. Exports can contain driver names and dates; review them before sharing. [Privacy and migration](docs/PRIVACY.md).
+Stintrix generates reports locally and never uploads telemetry automatically. Check exports for names and dates before sharing. New LMU comparison pages save only the laps on the chart. The reference lap is always included, and each saved lap keeps its full samples, driver, car and timestamp. Regenerate older pages from the original records to apply this selection. [Privacy and migration](docs/PRIVACY.md)
 
 ## Documentation
 

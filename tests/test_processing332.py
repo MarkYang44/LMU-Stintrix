@@ -39,6 +39,10 @@ class Data(unittest.TestCase):
             for vehicle,slug in (
                 ('Chevrolet Corvette Z06 LMGT3.','corvette-z06-lmgt3-r'),
                 ('Aston Martin Vantage AMR LMGT','aston-martin-vantage-lmgt3'),
+                ('Porsche 911 GT3 R LMGT3','porsche-911-gt3-r'),
+                ('Ligier JS P325','ligier-js-p325'),
+                ('Ginetta G61-LT-P325 Evo','ginetta-g61-lt-p325-evo'),
+                ('Oreca 07 LMP2+ (ELMS Spec)','oreca-07-elms'),
             ):
                 self.assertEqual(vehicle_picture(vehicle)['slug'],slug)
                 art=lmu_art(vehicle,root)

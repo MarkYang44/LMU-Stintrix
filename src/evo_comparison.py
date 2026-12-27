@@ -15,6 +15,11 @@ def available(value):
 
 
 def valid_laps(folder):
+    from session_retention import retained
+    slim=retained(folder)
+    if slim:
+        summary=slim['metadata']['fastest_lap_summary.json']
+        return [summary['lap']] if summary.get('status')=='saved' else []
     meta=finished_metadata(folder)
     if meta.get('simulator_id')!='ac_evo':raise ValueError('只能选择 AC EVO 记录')
     return [lap_info(lap) for lap in available(index(folder)).values()]
@@ -80,6 +85,10 @@ def export_many(root,identities):
     if not 2<=len(identities)<=6:raise ValueError('请选择 2–6 个不同的有效圈')
     if any(not f.is_relative_to(root) or type(n) is not int or n<1 for f,n in identities):raise ValueError('只能选择当前游戏目录中的有效圈')
     if len(set(identities))!=len(identities):raise ValueError('请选择 2–6 个不同的有效圈')
+    from session_retention import retained,compare
+    if any(retained(folder) for folder,_ in identities):
+        from paths import ASSETS
+        return compare(root,identities,ASSETS/'evo_compare.html')
     from runtime_activity import busy
     if busy():
         from report_worker import ReportDeferred

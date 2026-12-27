@@ -1,3 +1,59 @@
+## v0.4.11 — LMU 圈 A / 圈 B 对比
+
+- 勾选三场及以上赛事后，分别指定 A、B 的赛事和有效圈。选择器和离线报告统一识别斯帕同路线的 Endurance 别名，仍校验赛道布局与长度。
+- 同号圈使用固定字母和不同线型，切换基准后保持原标记。曲线支持点按、键盘定位及缩放，游标提供分圈读数。
+- 「保存对比页」只写入图中参与对比的圈，保留其完整样本、基准和输入通道。旧页面请从原始记录重新生成后再分享。
+- 从上一公开版升级还可使用「赛事目录」「赛事包瘦身」、新增的 LMU 赛道和车型，以及适配窄窗口的亮黄色界面。瘦身会永久移除其余文件，请先导出完整赛事包。
+
+English — Pick A and B explicitly from three or more checked LMU sessions. The picker and offline report recognize matching Spa aliases. Stable letters and line patterns distinguish laps, including after a reference change. Navigate the chart by touch or keyboard. Saving a new report includes only plotted laps and their complete samples. This release also adds session folder access, more LMU circuits and cars, and a responsive yellow interface. Export a full backup before using Slim session. It permanently removes the other session files.
+
+## v0.4.10 — 恢复终末地亮黄色
+
+- 控制中心、离线指南和新生成的报告恢复亮黄色主色、橄榄色选中态与浅色主题的暖灰背景。沿用 v0.4.9 的布局与交互，保留油门、制动和转向的信号色。
+
+English — Restored the signature yellow accents and olive selections across the control center, offline guides and newly generated reports. Kept the responsive layout and telemetry colors.
+
+## v0.4.9 — 控制中心与离线报告布局更新
+
+- 控制中心使用统一的浅色和深色主题、文字层级、卡片和操作栏。窄窗口左上角可展开导航，赛事与个人纪录的默认列宽按窗口调整，保留自定义列宽。
+- 离线指南、比赛复盘、LMU 与 AC EVO 圈速对比根据屏幕宽度排列内容。小屏幕上可展开筛选、查看对比曲线与读数。已有报告保留原样，重新生成后应用新布局。
+
+English — A responsive sidebar and tables make the control center usable in smaller windows. Newly generated guides and analysis reports adapt to desktop, tablet and phone widths.
+
+## v0.4.8 — 跳圈计时与斯帕纪录修正
+
+- LMU 最快圈提取排除圈号跳变造成的缺失完圈边界。接近终点时返回车库或重置计时，不能仅凭接近完整的距离覆盖计入最快圈。原始采样保留，圈选择界面显示排除原因。
+- LMU 的 Circuit de Spa-Francorchamps 与同路线的 Endurance 名称共享个人纪录和圈速对比身份，仍检查记录长度、车辆组别和性能版本。其他布局及 AC EVO 分开识别，原始赛道名保留。
+- 圈提取缓存使用新的算法版本，旧规则生成的圈清单和提取缓存不再复用。
+
+English: Reject skipped-counter reset boundaries when extracting complete laps, and unify confirmed same-route LMU Spa aliases while preserving length, class, performance-variant, and simulator separation.
+
+## v0.4.7 — GTE 车型图鉴补齐
+
+- 新增 GTE 组别的 Aston Martin Vantage AMR、Chevrolet Corvette C8.R、Ferrari 488 GTE Evo 和 Porsche 911 RSR-19。支持组别筛选、中文品牌搜索、收藏与车型对比。
+- 四台车均使用各自官方车型页面的图片，完整保留车辆比例并记录来源。已知游戏车型名接入个人纪录与报告图片匹配，与 LMGT3 车型分开。
+- 图鉴共 20 条赛道、36 台车型、56 张图片；既有赛道推荐和来源验证状态保留，新增 GTE 练习建议单独注明资料检查日期。
+
+English: Added all four LMU GTE cars with official artwork, class filtering, Chinese brand search, favorites, comparison, and shared record/report artwork matching.
+
+## v0.4.6 — LMU 1.5 赛道与 Garage 56 图鉴
+
+- 赛道指南新增印第安纳波利斯公路赛道和沃金谷赛道，附来源图片、双语资料和已确认布局。赛事列表、个人纪录和搜索识别实际游戏名 Indianapolis Road Course、Watkins Glen International 及中文名称。
+- 车型图鉴新增 Chevrolet Camaro ZL1 (Garage 56)，归入 IC。游戏的 Innovative 组别规范显示为 IC，实际车型名和已知别名接入个人纪录、车辆照片和报告图片的共用匹配。
+- 图鉴共 20 条赛道、32 台车型、52 张图片。新增参考条目支持搜索、收藏和车型对比，赛道条目即使没有车型性能推荐也可显示。保留原有 GTD 的 144 条推荐及各自验证状态，LMU 1.5 补充资料独立标注检查日期。
+- 两张赛道图片来自 LMU 官方公告。Garage 56 图片使用 Traxion 刊登的 LMU / Studio 397 宣传截图，图鉴来源入口和图片来源清单保留出处。
+
+English: Added LMU 1.5 Indianapolis, Watkins Glen, and the Garage 56 Camaro. IC / Innovative class handling and known vehicle names share record and artwork matching. Reference-only circuit entries stay visible without adding performance recommendations.
+
+## v0.4.5 — 选中赛事瘦身与目录快捷入口
+
+- 赛事复盘的「更多操作」新增「赛事包瘦身」，支持 LMU 与 AC EVO 多选赛事。预览保留内容和预计减少的文件大小后，确认永久删除整场遥测、其他圈、旧报告、备份及目录内其他文件。目录仅保留圈速单与比赛日志 PNG，有已验证最快有效圈时再保留其原精度 JSON 和可用的 CSV。多页 PNG 无损合并为两张完整图片。
+- 少量赛事索引单独存放在当前游戏的 SessionRetention 目录，让瘦身赛事继续出现在列表、个人纪录及最快圈对比中。瘦身后的整场复盘按钮打开比赛日志图片，最快圈曲线使用保留数据生成。整场分析与图片重新生成停止提供，界面提示保留范围。
+- 校验报告和最快圈、检查文件变化与链接后再原子替换目录。失败的赛事单独报告，目录切换失败可回滚，中断清理可重试。瘦身赛事可以导出和导入 ZIP / 7z，需要 v0.4.5 或更新版本读取。
+- 「更多操作 → 赛事目录」直接打开单选赛事的本机目录。
+
+English: Selected-session slimming keeps both PNG reports and the verified fastest lap at original precision. Preview and explicitly confirm permanent deletion of full-session data. A small external index keeps events and personal records discoverable. Slim ZIP / 7z packages require v0.4.5 or later.
+
 ## v0.4.4 — HUD 实时控制归位
 
 - HUD 右键菜单重新整理：顶层从 32 项平铺减为 13 项，按「运行与 HUD」页的名称和顺序分组（显示模式、输入通道、波形窗口、附加面板、参考圈、面板尺寸与不透明度、记录与复盘、设置）。菜单每次打开时按当前界面语言生成，英文界面也是英文；当前的显示模式、输入通道、波形、面板尺寸和不透明度带选中标记；F6–F11 显示在右侧快捷键列，不再写进文字；当前游戏不支持的功能直接不出现，而不是显示为灰色。

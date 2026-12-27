@@ -12,7 +12,7 @@ import uuid
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-ASSET_NAMES=('report.html','compare.html','dataview.js','trackview.js','laplab.js','vehicleview.js','enduranceview.js','interface_theme.js','tracks/catalog.json','guide/catalog.json','guide/provenance.json','locales/en.json','evo_art_sources.json')
+ASSET_NAMES=('report.html','compare.html','dataview.js','trackview.js','laplab.js','vehicleview.js','enduranceview.js','interface_theme.js','tracks/catalog.json','guide/catalog.json','guide/provenance.json','guide/index.html','guide/guide.css','guide/guide.js','locales/en.json','evo_art_sources.json')
 STARTERS=('Start.cmd','Start Clean.cmd','Start Clean Controls.cmd','Start Demo.cmd','Demo.cmd')
 ASSET_NAMES+=('evo_compare.html','racecom_validity_hook.py')
 PORTABLE_DOCS=('USAGE.md','PRIVACY.md','VIDEO_ANALYSIS.md','STORAGE_OPTIMIZATION.md','DATA_PROCESSING.md','SIMULATORS.md')

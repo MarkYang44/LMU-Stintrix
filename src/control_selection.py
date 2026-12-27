@@ -46,6 +46,8 @@ def facts(app):
     if not ids:return '',tr('列表 {total} 场 · 单击查看要点，双击或 Enter 打开复盘').format(total=total)
     if len(ids)>1:
         note=tr('选 2 场可对比两场最快圈') if len(ids)>2 else tr('可对比两场最快圈或圈 A / 圈 B')
+        if len(ids)>2 and getattr(app,'simulator','lmu')=='lmu':
+            note=tr('打开圈 A / 圈 B，从勾选的赛事中指定两圈')
         return tr('已选 {count} 场').format(count=len(ids)),tr('列表 {total} 场').format(total=total)+' · '+note
     values=dict(zip(table.columns,table.rows.get(ids[0],())))
     def pick(key):

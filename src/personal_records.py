@@ -2,7 +2,7 @@
 import json,math
 from telemetry_file import Path
 from json_store import load
-from lap_identity import text,vehicle_class,performance_variant
+from lap_identity import text,vehicle_class,performance_variant,circuit_identity
 
 class CacheRecord(dict):
     __slots__=('__weakref__',)
@@ -14,6 +14,10 @@ class CacheRecord(dict):
 
 
 def summary_for(root,folder,metadata=None):
+    from race_model import read_json
+    from session_retention import retained
+    slim=retained(folder)
+    if slim:return slim['metadata']['fastest_lap_summary.json'],folder
     meta=load(folder/'session.json') if metadata is None else metadata
     if meta.get('simulator_id')=='ac_evo':
         from evo_laps import export,stamp
@@ -61,12 +65,15 @@ def entries(root):
     modes=overlay(root)
     from session_groups import superseded
     hidden=superseded(root)
-    for category in ('Logs','ImportedLogs','RecoveredLogs'):
-        for path in (root/category).glob('*/session.json'):
+    from session_groups import folders
+    for category,source_folder in folders(root):
+        if category not in ('Logs','ImportedLogs','RecoveredLogs'):continue
+        for path in (source_folder/'session.json',):
             try:
                 canonical=path.parent.resolve()
                 if canonical in hidden or not canonical.is_relative_to(root):continue
-                meta=json.loads(path.read_text(encoding='utf-8'))
+                from race_model import read_json
+                meta=read_json(path,{})
                 if isinstance(meta,dict):meta=apply_annotation(meta,modes.get(str(canonical),{}))
                 if not isinstance(meta,dict):continue
                 from simulators import accepts
@@ -86,7 +93,7 @@ def entries(root):
                 group=vehicle_class(session)
                 # Include the recorded length even when names are identical.
                 # EVO road cars do not share a performance class; keep model PBs separate.
-                key=(text(track),text(layout or track),round(length),text(group))
+                key=(*circuit_identity(session),round(length),text(group))
                 if session.get('simulator_id')=='ac_evo':key+=('ac_evo',text(session.get('vehicle')))
                 elif performance_variant(session):key+=('variant',performance_variant(session),text(session.get('vehicle')))
                 entry=dict(race_mode=mode(session),session=session,lap=lap,conditions=summary.get('conditions',{}),

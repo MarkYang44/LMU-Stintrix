@@ -11,7 +11,10 @@ def eligible(app,entry):
     if not entry:return False
     meta=entry.get('session');meta=meta if isinstance(meta,dict) else {}
     if entry.get('status',meta.get('status'))=='recording':return False
-    try:relative(app.data_path,entry['folder']);return (Path(entry['folder'])/'session.json').is_file()
+    try:
+        relative(app.data_path,entry['folder'])
+        from session_retention import retained
+        return (Path(entry['folder'])/'session.json').is_file() or bool(retained(entry['folder']))
     except (OSError,ValueError,KeyError,TypeError):return False
 
 

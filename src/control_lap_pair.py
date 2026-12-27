@@ -1,6 +1,7 @@
 """Independent event and verified-lap selectors; scan only chosen sessions."""
 from platform_runtime import open_path
 import os
+import sys
 import tkinter as tk
 from pathlib import Path
 from i18n import tr,Label
@@ -13,7 +14,7 @@ from paths import ASSETS
 from track_names import display,layout_label
 from control_video_widgets import Action
 from laps import finished_metadata
-from lap_identity import same_layout
+from lap_identity import circuit_identity, same_layout
 from control_search import SearchField
 from track_names import search_text
 
@@ -37,23 +38,32 @@ def show(app,root,initial=(),*,selected=()):
         if len(selected)!=2 or selected[0]==selected[1] or any(not f.is_relative_to(root) or type(n) is not int or n<1 for f,n in selected):raise ValueError('请选择两个不同的有效圈')
         preferred={key:dict(folder=str(folder),number=number) for key,(folder,number) in zip(('A','B'),selected)}
         initial=tuple(folder for folder,_ in selected)
+    requested=tuple(Path(p).resolve() for p in initial)
+    # More than two checked rows are a pool, never an implicit A/B pair.
+    pool=frozenset(requested) if len(requested)>2 else frozenset()
     existing=getattr(app,'lap_pair_window',None)
     if existing is not None and existing.winfo_exists():
         existing.lift();existing.focus_force()
-        if initial:existing.pair_controls['select_initial'](initial,choices=preferred or None)
-        return existing
+        controls=existing.pair_controls
+        if controls['root']==root and controls['pool']==pool:
+            if requested and not pool:controls['select_initial'](requested,choices=preferred or None)
+            return existing
+        if controls['state']['busy']:
+            controls['status'].set(tr('当前对比正在生成，请完成后再切换赛事。'))
+            return existing
+        existing.destroy()
     saved=getattr(app,'lap_pair_context',{}).get(str(root),{})
-    requested=tuple(Path(p).resolve() for p in initial)
     remembered=tuple(Path(p).resolve() for p in saved.get('folders',()))
-    restore=saved if not requested or set(requested)==set(remembered) else {}
+    restore=saved if not pool and (not requested or set(requested)==set(remembered)) else {}
     if preferred:restore={**restore,'choices':preferred}
-    initial=requested if preferred else remembered if restore else requested
+    initial=() if pool else remembered if restore and not preferred else requested
     last=saved.get('result')
     last=last if last and Path(last).resolve().is_relative_to(root) and Path(last).is_file() else None
     from control_window import window as sheet,fit
     # The shared tool-window anatomy: heading and purpose, the selectors, then a
     # footer with the state on the left and the actions on the right; Esc closes.
-    window=sheet(app.root,'Stintrix · 圈 A / 圈 B','先选择赛道，再选择圈 A 和圈 B 的赛事及有效圈；支持跨车型，同布局。',heading='圈 A / 圈 B 对比',transient=False,feedback=True)
+    subtitle='仅显示已勾选的赛事。请为 A 和 B 分别指定赛事及有效圈。' if pool else '先选择赛道，再选择圈 A 和圈 B 的赛事及有效圈；支持跨车型，同布局。'
+    window=sheet(app.root,'Stintrix · 圈 A / 圈 B',subtitle,heading='圈 A / 圈 B 对比',transient=False,feedback=True)
     app.lap_pair_window=window;body=window.body
     state={'events':{},'by_track':{},'search_terms':{},'laps':{'A':{},'B':{}},'rows':{'A':{},'B':{}},'headers':{},'generation':{'A':0,'B':0},'loading':set(),'busy':False,'reason':False,'result':last,'message':'正在读取赛事…','initial':tuple(initial),'inventory_ready':False}
     quick={};csv_button=None
@@ -73,8 +83,14 @@ def show(app,root,initial=(),*,selected=()):
         scoped=state['by_track'].get(track.get(),()) if track.get() else ()
         values=[label for label in scoped if all(word in state['search_terms'][label] for word in words)]
         for box in event_boxes.values():box.configure(values=values)
-        matches.set(tr('匹配 {shown}/{total} 场 · 筛选不改变已选赛事').format(shown=len(values),total=len(scoped)) if track.get() else '')
-    def circuit_key(event):return str(event.get('track','')).strip().casefold()
+        if pool:
+            matches.set(tr('已勾选 {count} 场 · 可用 {available} 场 · 当前匹配 {shown} 场').format(count=len(pool),available=len(state['events']),shown=len(values)))
+        else:
+            matches.set(tr('匹配 {shown}/{total} 场 · 筛选不改变已选赛事').format(shown=len(values),total=len(scoped)) if track.get() else '')
+    from simulators import root_identity
+    simulator=root_identity(root)
+    def circuit_key(event):
+        return circuit_identity(dict(track=event.get('track'),simulator_id=simulator))[0]
     def index_events():
         state['by_track']={};state['search_terms']={}
         for label,event in state['events'].items():
@@ -84,6 +100,7 @@ def show(app,root,initial=(),*,selected=()):
         result={}
         for event in values:
             if event['status'] in ('recording','write_error'):continue
+            if pool and Path(event['folder']).resolve() not in pool:continue
             layout=event.get('track_layout') or event['track'];length=event.get('track_length_m')
             circuit=display(event['track'])+(' / '+layout_label(event['track'],layout) if layout!=event['track'] else '')+(f' / {length:.0f} m' if isinstance(length,(int,float)) else '')
             result[f"{event['date'][:19]} · {event['session_type']} · {circuit} · {event['vehicle']} · {event['key']}"]=event
@@ -97,16 +114,18 @@ def show(app,root,initial=(),*,selected=()):
         track_box.labels={'':'请选择赛道',**{key:(name+(' / '+labels[key] if list(shown.values()).count(name)>1 else '')+f' · {counts[key]}') for key,name in shown.items()}}
         track_box.placeholder='请选择赛道' if labels else '还没有可对比的赛事'
         track_box.configure(values=['',*sorted(labels,key=lambda k:shown[k].casefold())]);track_box.paint()
+    def clear_slot(key):
+        state['generation'][key]+=1;state['loading'].discard(key);state['laps'][key]={};state['rows'][key]={};state['headers'].pop(key,None)
+        events[key].set('');numbers[key].set('');lap_boxes[key].configure(values=[])
     def choose_track(_=None):
         if state['busy']:return
-        for key in ('A','B'):
-            state['generation'][key]+=1;state['loading'].discard(key);state['laps'][key]={};state['rows'][key]={};state['headers'].pop(key,None)
-            events[key].set('');numbers[key].set('');lap_boxes[key].configure(values=[])
+        for key in ('A','B'):clear_slot(key)
         filter_events();say('请选择圈 A 和圈 B 的赛事；仅扫描所选记录' if track.get() else '先选择赛道；仅在选择赛事后读取有效圈');refresh()
     track_box.bind('<<ComboboxSelected>>',choose_track)
     def lap_labels(rows):
         return {f"{tr('第 ')}{v['number']}{tr(' 圈')} · {int(v['time_s']//60)}:{v['time_s']%60:06.3f}":v['number'] for v in rows}
     window.bind('<Control-f>',lambda _:(search.entry.focus_set(),'break')[1])
+    if sys.platform=='darwin':window.bind('<Command-f>',lambda _:(search.entry.focus_set(),'break')[1])
     def refresh():
         ready=state['inventory_ready'] and not state['busy'] and not state['loading'] and all(numbers[k].get() in state['laps'][k] for k in ('A','B'))
         reason=''
@@ -214,8 +233,7 @@ def show(app,root,initial=(),*,selected=()):
         except OSError as error:say(error)
     button=window.add_action('提取两圈并对比',compare,True,200);button.configure(state='disabled')
     reopen=window.add_action('打开上次对比',open_last,False,160);reopen.configure(state='disabled')
-    from simulators import root_identity
-    if root_identity(root)=='ac_evo':
+    if simulator=='ac_evo':
         def export_csv():
             refresh()
             if not csv_button.enabled:return
@@ -233,7 +251,8 @@ def show(app,root,initial=(),*,selected=()):
     def select_initial(paths,slots=('A','B'),choices=None):
         if state['busy']:say('当前对比正在生成，请完成后再切换赛事。');return False
         if choices is not None:restore['choices']=choices
-        state['initial']=tuple(Path(path).resolve() for path in paths[:2])
+        if len(paths)>2:raise ValueError('请选择圈 A 和圈 B 的赛事；仅扫描所选记录')
+        state['initial']=tuple(Path(path).resolve() for path in paths)
         if not state['inventory_ready']:return True
         if any(not any(Path(event['folder']).resolve()==path for event in state['events'].values()) for path in state['initial']):
             state['inventory_ready']=False;feedback.busy('inventory');say('正在更新赛事清单…');refresh()
@@ -245,7 +264,8 @@ def show(app,root,initial=(),*,selected=()):
             if index>=len(state['initial']):break
             label=next((label for label,event in state['events'].items() if Path(event['folder']).resolve()==state['initial'][index]),None)
             if label is None:continue
-            if circuit_key(state['events'][label])!=track.get():say('已按圈 A 的赛道筛选，请重新选择圈 B 的赛事');continue
+            if circuit_key(state['events'][label])!=track.get():
+                clear_slot(key);say('已按圈 A 的赛道筛选，请重新选择圈 B 的赛事');continue
             if events[key].get()!=label:events[key].set(label);scan(key);changed=True
             elif choices is not None and key not in state['loading']:
                 wanted=choices.get(key,{}).get('number');numbers[key].set(next((text for text,n in state['laps'][key].items() if n==wanted),''))
@@ -258,6 +278,9 @@ def show(app,root,initial=(),*,selected=()):
         values=event_labels(result)
         state['events']=values;index_events();state['inventory_ready']=True
         track_choices()
+        if pool and len(state['by_track'])==1:
+            track.set(next(iter(state['by_track'])))
+            say('请选择圈 A 和圈 B 的赛事；仅扫描所选记录')
         if track.get() and track.get() not in track_box.values:track.set('');choose_track()
         filter_events()
         available=tuple(path for path in state['initial'] if any(Path(event['folder']).resolve()==Path(path).resolve() for event in values.values()))
@@ -300,5 +323,5 @@ def show(app,root,initial=(),*,selected=()):
         refresh()
     window.retranslate=translate
     fit(window,1000,710,minimum=(860,680),owner=app.root)
-    window.pair_controls=dict(root=root,events=events,numbers=numbers,state=state,quick=quick,refresh=refresh,scan=scan,compare=button,csv=csv_button,status=status,query=query,search=search,matches=matches,event_boxes=event_boxes,lap_boxes=lap_boxes,select_initial=select_initial,reopen=reopen,footer=window.footer,track=track,track_box=track_box,choose_track=choose_track,summaries=summaries)
+    window.pair_controls=dict(root=root,pool=pool,events=events,numbers=numbers,state=state,quick=quick,refresh=refresh,scan=scan,compare=button,csv=csv_button,status=status,query=query,search=search,matches=matches,event_boxes=event_boxes,lap_boxes=lap_boxes,select_initial=select_initial,reopen=reopen,footer=window.footer,track=track,track_box=track_box,choose_track=choose_track,summaries=summaries)
     return window

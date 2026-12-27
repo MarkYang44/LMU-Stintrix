@@ -216,7 +216,7 @@ class DesktopTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'),'Node available for offline report theme check')
     def test_offline_report_theme_changes_without_storage_access(self):
-        from control_theme import web_script,T
+        from control_theme import web_script,T,PALETTES
         with tempfile.TemporaryDirectory(dir=ROOT/'_local') as directory,patch('paths.data_directory',return_value=Path(directory)),patch.object(T,'mode','dark'):
             source=web_script(ROOT/'src')
         fixture="""
@@ -224,7 +224,7 @@ const colors={},events={},elements={},buttons=[];let resize=0;
 global.window=global;global.dispatchEvent=()=>resize++;
 global.localStorage={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};
 global.document={documentElement:{dataset:{},style:{setProperty(k,v){colors[k]=v}}},head:{append(){}},
- createElement(){return {setAttribute(){}}},getElementById(id){return elements[id]},
+ createElement(){return {dataset:{},setAttribute(){}}},getElementById(id){return elements[id]},
  querySelector(){return {append(v){elements[v.id]=v;buttons.push(v)}}},addEventListener(k,v){events[k]=v}};
 """
         after="""
@@ -233,7 +233,7 @@ process.stdout.write(JSON.stringify({first,mode:StintrixTheme.mode,bg:colors['--
 """
         result=subprocess.run([shutil.which('node'),'-'],input=fixture+source+after,capture_output=True,text=True,encoding='utf-8',timeout=15)
         self.assertEqual(result.returncode,0,result.stderr);value=json.loads(result.stdout)
-        self.assertEqual((value['first'],value['mode'],value['bg'],value['fg']),('dark','light','#e9e7e4','#262425'))
+        self.assertEqual((value['first'],value['mode'],value['bg'],value['fg']),('dark','light',PALETTES['light']['BG'],PALETTES['light']['FG']))
         self.assertEqual(value['resize'],3)
 
 

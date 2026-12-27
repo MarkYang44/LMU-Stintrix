@@ -95,9 +95,11 @@ class CountBadge(Label):
 
 class ImageSurface(tk.Canvas):
     """Fixed viewport, one thumbnail upload, position-only arrival; no image blending."""
-    def __init__(self,parent,height=210):
-        super().__init__(parent,bg=T.FIELD,highlightthickness=0,height=px(parent,height));self.motion=Motion(self);self.photo=None;self.image=None
-        self.bitmap=self.create_image(0,0,state='hidden',tags='image')
+    def __init__(self,parent,height=210,*,fixed_viewport=True):
+        background=T.FIELD if fixed_viewport else parent.cget('bg')
+        super().__init__(parent,bg=background,highlightthickness=0,height=px(parent,height))
+        self.fixed_viewport=fixed_viewport;self.motion=Motion(self);self.photo=None;self.image=None
+        self.bitmap=self.create_image(0,0,state='hidden',tags='image',anchor='center' if fixed_viewport else 'n')
         self.hint=self.create_text(0,0,text=tr('正在加载图片…'),fill=T.MUTED,font=(T.FONT,10))
         self.bind('<Configure>',self.layout);self.bind('<Destroy>',self.dispose,add='+')
     def pending(self,text=None):
@@ -107,9 +109,12 @@ class ImageSurface(tk.Canvas):
         width=max(1,self.winfo_width());height=max(1,self.winfo_height());self.coords(self.hint,width/2,height/2)
         if self.image is None:return
         from PIL import ImageOps,Image,ImageTk
-        picture=ImageOps.contain(self.image,(max(1,width-12),max(1,height-12)),Image.Resampling.LANCZOS)
+        picture=self.image
+        if self.fixed_viewport:
+            picture=ImageOps.contain(picture,(max(1,width-12),max(1,height-12)),Image.Resampling.LANCZOS)
         self.photo=ImageTk.PhotoImage(picture,master=self);self.itemconfigure(self.bitmap,image=self.photo,state='normal');self.itemconfigure(self.hint,state='hidden')
-        if arrive:
+        if not self.fixed_viewport:self.coords(self.bitmap,width//2,0)
+        elif arrive:
             self.motion.animate('image',lambda t:self.coords(self.bitmap,width/2,height/2+px(self,4)*(1-t)),150)
         else:self.motion.cancel('image');self.coords(self.bitmap,width/2,height/2)
     def dispose(self,event):

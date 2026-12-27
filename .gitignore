@@ -2,6 +2,17 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/DESIGN.md
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/stintrix-design/
+/.agents/skills/stintrix-design/*
+!/.agents/skills/stintrix-design/SKILL.md
+!/.agents/skills/stintrix-design/agents/
+/.agents/skills/stintrix-design/agents/*
+!/.agents/skills/stintrix-design/agents/openai.yaml
 !/README.md
 !/README.zh-CN.md
 !/LICENSE

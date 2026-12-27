@@ -14,6 +14,9 @@ def number(value):
 
 def read_json(path, default):
     try:return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    except FileNotFoundError:
+        from session_retention import metadata
+        return metadata(Path(path).parent,Path(path).name,default)
     except (OSError,ValueError):return default
 
 

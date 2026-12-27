@@ -119,7 +119,7 @@ const InputScopeTrack=(()=>{
     else if(this.diagram&&inside){xy=shapeAt(this.diagram,InputScopeLab.fraction(state.d,this.length,this.calibration));kind='distance_estimate'}
     if(!this.route&&!this.diagram){const y=65+i*Math.min(48,(h-100)/Math.max(1,states.length));c.strokeStyle='#344962';c.lineWidth=5;c.beginPath();c.moveTo(18,y);c.lineTo(w-18,y);c.stroke();if(inside){xy=[18+progress*(w-36),y];kind='progress'}c.fillStyle=entry.color;c.fillText(entry.title,18,y-14)}
     else if(xy)xy=this.project(...xy);
-    if(xy&&xy[0]>=-10&&xy[0]<=w+10&&xy[1]>=-10&&xy[1]<=h+10){c.strokeStyle=entry.color+'55';c.lineWidth=3;c.beginPath();c.arc(xy[0],xy[1],9+i*.8,0,Math.PI*2);c.stroke();c.fillStyle=entry.color;c.strokeStyle='#f4f8ff';c.lineWidth=1.5;c.beginPath();c.arc(xy[0],xy[1],4.5,0,Math.PI*2);c.fill();c.stroke();c.fillStyle=entry.color;c.fillText(String(i+1),Math.min(w-14,xy[0]+10),Math.max(15,xy[1]-10-i*12))}
+    if(xy&&xy[0]>=-10&&xy[0]<=w+10&&xy[1]>=-10&&xy[1]<=h+10){c.strokeStyle=entry.color+'55';c.lineWidth=3;c.beginPath();c.arc(xy[0],xy[1],9+i*.8,0,Math.PI*2);c.stroke();c.fillStyle=entry.color;c.strokeStyle='#f4f8ff';c.lineWidth=1.5;c.beginPath();c.arc(xy[0],xy[1],4.5,0,Math.PI*2);c.fill();c.stroke();c.fillStyle=entry.color;c.fillText(entry.marker||String(i+1),Math.min(w-14,xy[0]+10),Math.max(15,xy[1]-10-i*12))}
     results.push({...state,kind:kind,xy:xy});
    });
    return results;

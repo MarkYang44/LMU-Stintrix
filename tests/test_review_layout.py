@@ -23,6 +23,11 @@ class ReviewLayoutTests(unittest.TestCase):
         self.assertEqual(layout('Algarve International Circuit','Algarve International Circuit',4653),'波尔蒂芒赛道 · 4.653 km')
         self.assertEqual(layout('Algarve International Circuit','Algarve International Circuit GP',4653),'大奖赛布局 · 4.653 km')
         self.assertEqual(display('Unknown test circuit','zh'),'Unknown test circuit')
+        name='Circuit de Barcelona'
+        self.assertEqual(display(name,'zh'),'巴塞罗那-加泰罗尼亚赛道')
+        self.assertEqual(display(name,'en'),name)
+        self.assertEqual(layout(name,name,4655.11),'巴塞罗那-加泰罗尼亚赛道 · 4.655 km')
+        self.assertEqual(layout('Silverstone National Circuit','Silverstone National Circuit',2633.525),'国家布局 · 2.634 km')
         self.assertEqual(layout('Monza','Monza',5780.6),'蒙扎国家赛车场 · 5.781 km')
 
     def test_detail_summary_groups_units_and_keeps_only_simple_tire_conditions(self):

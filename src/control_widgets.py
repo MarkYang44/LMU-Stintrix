@@ -1,8 +1,9 @@
-"""Industrial surfaces and animated controls, using the lightweight Tk runtime."""
+"""Adaptive surfaces and animated controls, using the lightweight Tk runtime."""
 from i18n import tr
 import ctypes
 import tkinter as tk
 from control_theme import T
+from design_tokens import FONT, SPACE, RADIUS, SIZE, SHADOW, GRID
 from tkinter import font as tkfont
 from control_motion import Motion,blend,keyboard_action
 
@@ -30,13 +31,20 @@ def px(widget,value):return round(value*scale(widget))
 
 
 def rounded(canvas,x,y,w,h,r,**kwargs):
-    """Clipped opposing corners, retained under its old name for UI compatibility."""
+    """Shared rounded outline with stable points for animated Tk canvases."""
     return canvas.create_polygon(*polygon_points(x,y,w,h,r),**kwargs)
 
 
 def polygon_points(x,y,w,h,r):
-    r=min(r,w/3,h/3)
-    return (x+r,y,x+w,y,x+w,y+h-r,x+w-r,y+h,x,y+h,x,y+r)
+    # Five samples per quarter; also works for callers that update an existing polygon.
+    w,h=max(0,w),max(0,h)
+    r=max(0,min(r,w/2,h/2))
+    a,b,c=r*.07612,r*.29289,r*.61732
+    right,bottom=x+w,y+h
+    return (x+r,y,right-r,y,right-c,y+a,right-b,y+b,right-a,y+c,right,y+r,
+            right,bottom-r,right-a,bottom-c,right-b,bottom-b,right-c,bottom-a,right-r,bottom,
+            x+r,bottom,x+c,bottom-a,x+b,bottom-b,x+a,bottom-c,x,bottom-r,
+            x,y+r,x+a,y+c,x+b,y+b,x+c,y+a)
 
 
 def glyph(canvas,kind,cx,cy,s,color):
@@ -104,9 +112,9 @@ class Link(tk.Label):
 
 class Pill(tk.Canvas):
     def __init__(self,parent,text,command,width=140,primary=False):
-        self.s=scale(parent);self.font=tkfont.Font(parent,family=T.FONT,size=10,weight='bold')
+        self.s=scale(parent);self.font=tkfont.Font(parent,family=T.FONT,size=FONT.body,weight='bold')
         width=max(width*self.s,self.font.measure(tr(text))+36*self.s)
-        super().__init__(parent,width=round(width),height=px(parent,46),bg=parent.cget('bg'),highlightthickness=0,cursor='hand2',takefocus=True)
+        super().__init__(parent,width=round(width),height=px(parent,SIZE.control),bg=parent.cget('bg'),highlightthickness=0,cursor='hand2',takefocus=True)
         self.primary=primary;self.command=command;self.label=text;self.amount=0;self.pressed=False;self.press_amount=0.;self.focused=False;self.motion=Motion(self)
         self.bind('<Configure>',lambda _:self.paint())
         self.bind('<Enter>',lambda _:self.hover(1));self.bind('<Leave>',lambda _:self.hover(0))
@@ -139,20 +147,20 @@ class Pill(tk.Canvas):
             self.surface=rounded(self,0,0,1,1,1,fill=color,outline=T.EDGE)
             self.accent=self.create_line(0,0,1,0,fill=T.ACCENT)
             self.caption=self.create_text(0,0,font=self.font)
-        self.coords(self.shadow,*polygon_points(2*s,4*s,w-4*s,h-7*s,7*s));self.itemconfigure(self.shadow,fill=T.BG)
-        self.coords(self.surface,*polygon_points(2*s+inset,2*s+shift,w-4*s-2*inset,h-7*s,7*s))
-        self.itemconfigure(self.surface,fill=color,outline=T.ACCENT if self.focused or self.primary else T.EDGE)
-        self.coords(self.accent,10*s+inset,3*s+shift,30*s+24*s*self.amount+inset,3*s+shift)
-        self.itemconfigure(self.accent,fill=T.ACCENT,width=2*s,state='hidden' if self.primary else 'normal')
+        self.itemconfigure(self.shadow,state='hidden')
+        self.coords(self.surface,*polygon_points(2*s+inset,2*s+shift,w-4*s-2*inset,h-5*s,RADIUS.control*s))
+        self.itemconfigure(self.surface,fill=color,outline=T.ACCENT if self.focused else color if self.primary else T.EDGE,
+                           width=2*s if self.focused else 1)
+        self.itemconfigure(self.accent,state='hidden')
         self.coords(self.caption,w/2,h/2-s+shift);self.itemconfigure(self.caption,text=tr(self.label),fill=T.INK if self.primary else T.FG,font=self.font)
 
 
 
 class GlassCard(tk.Canvas):
     def __init__(self,parent,compact=False):
-        self.s=scale(parent);self.margin=round((14 if compact else 22)*self.s);self.vertical=26 if compact else 42
+        self.s=scale(parent);self.margin=round((SPACE.md if compact else SPACE.xl)*self.s);self.vertical=2*(SPACE.md if compact else SPACE.xl)+SPACE.xs
         super().__init__(parent,bg=parent.cget('bg'),highlightthickness=0,height=100)
-        self.body=tk.Frame(self,bg=T.CARD);self.item=self.create_window(self.margin,round((12 if compact else 20)*self.s),anchor='nw',window=self.body)
+        self.body=tk.Frame(self,bg=T.CARD);self.item=self.create_window(self.margin,self.margin,anchor='nw',window=self.body)
         self.floor=0;self.on_natural=None
         self.bind('<Configure>',self.layout);self.body.bind('<Configure>',self.resize)
     def natural(self):return self.body.winfo_reqheight()+round(self.vertical*self.s)
@@ -168,10 +176,8 @@ class GlassCard(tk.Canvas):
     def layout(self,_):
         s=self.s;w=self.winfo_width();h=self.winfo_height();self.itemconfigure(self.item,width=max(30,w-2*self.margin))
         self.delete('glass')
-        rounded(self,1,1,w-3,h-7*s,12*s,fill=T.CARD,outline=T.EDGE,width=1,tags='glass')
-        self.create_line(17*s,1,69*s,1,fill=T.ACCENT,width=2*s,tags='glass')
-        for i in range(3):
-            self.create_line(w-(22+i*6)*s,h-13*s,w-(18+i*6)*s,h-17*s,fill=T.EDGE,tags='glass')
+        rounded(self,1,1+SHADOW.depth*s,w-3,h-SPACE.xs*s-1,RADIUS.card*s,fill=T.SHADOW,outline='',tags='glass')
+        rounded(self,1,1,w-3,h-SPACE.xs*s-1,RADIUS.card*s,fill=T.CARD,outline=T.EDGE,tags='glass')
         self.tag_lower('glass')
 
 
@@ -258,7 +264,7 @@ class Segmented(tk.Canvas):
         self.s=scale(parent);self.variable=variable;self.values=list(values);self.command=command;self.captions=dict(captions or {});self.titles=dict(titles or {});self.clipped=set()
         # Values drawn as an icon (see glyph) instead of text; titles name them on hover.
         self.icons=dict(icons or {})
-        self.font=tkfont.Font(parent,family=T.FONT,size=10);self.bold=tkfont.Font(parent,family=T.FONT,size=10,weight='bold')
+        self.font=tkfont.Font(parent,family=T.FONT,size=10);self.bold=tkfont.Font(parent,family=T.FONT,size=FONT.body,weight='bold')
         super().__init__(parent,height=px(parent,40),bg=parent.cget('bg'),highlightthickness=0,takefocus=True,cursor='hand2')
         self.hovered=-1;self.focused=False;self.enabled=True;self.spans=[];self.position=float(self.index());self.motion=Motion(self);self.setting=False
         self.trace=variable.trace_add('write',self.changed)
@@ -325,7 +331,7 @@ class Segmented(tk.Canvas):
         s=self.s;w=self.winfo_width();h=self.winfo_height()
         if w<=1:return
         self.delete('all');self.layout(w)
-        rounded(self,0,0,w-1,h-1,7*s,fill=T.FIELD,outline=T.ACCENT if self.focused else T.EDGE)
+        rounded(self,0,0,w-1,h-1,RADIUS.control*s,fill=T.FIELD,outline=T.ACCENT if self.focused else T.EDGE)
         if not self.spans:return
         # The marker interpolates between neighbouring segments while it slides.
         low=max(0,min(len(self.spans)-1,int(self.position)));high=min(len(self.spans)-1,low+1);t=self.position-low
@@ -334,17 +340,16 @@ class Segmented(tk.Canvas):
         for i,(x0,x1) in enumerate(self.spans):
             if i==self.hovered and i!=selected and self.enabled:rounded(self,x0+2*s,4*s,x1-x0-4*s,h-9*s,5*s,fill=T.HOVER,outline='')
             if 0<i and selected not in (i-1,i):self.create_line(x0,11*s,x0,h-12*s,fill=T.EDGE)
-        rounded(self,left+2*s,4*s,right-left-4*s,h-9*s,5*s,fill=T.SELECT,outline=T.MARK)
-        self.create_rectangle(left+(right-left)/2-9*s,h-8*s,left+(right-left)/2+9*s,h-6*s,fill=T.ACCENT if self.enabled else T.MUTED,outline='')
+        rounded(self,left+3*s,3*s,right-left-6*s,h-7*s,(RADIUS.control-3)*s,fill=T.CARD,outline=T.EDGE)
         self.clipped=set()
         for i,((x0,x1),value) in enumerate(zip(self.spans,self.values)):
             font=self.bold if i==selected else self.font
             color=(T.FG if i in (selected,self.hovered) else T.MUTED) if self.enabled else T.MUTED
             if value in self.icons:
-                glyph(self,self.icons[value],(x0+x1)/2,h/2-2*s,s,T.ACCENT if i==selected and self.enabled else color);continue
+                glyph(self,self.icons[value],(x0+x1)/2,h/2,s,T.ACCENT if i==selected and self.enabled else color);continue
             text=self.clip(font,self.caption(value),x1-x0-16*s)
             if text!=self.caption(value):self.clipped.add(i)
-            self.create_text((x0+x1)/2,h/2-2*s,text=text,font=font,fill=color)
+            self.create_text((x0+x1)/2,h/2,text=text,font=font,fill=T.ACCENT if i==selected and self.enabled else color)
     def retranslate(self):self.paint()
 
 
@@ -387,7 +392,7 @@ class CardGrid(tk.Frame):
             for card in cards:card.stretch(target)
         finally:self.balancing=False
     def layout(self,_=None):
-        wide=self.winfo_width()>=px(self,900)
+        wide=self.winfo_width()>=px(self,GRID.dual)
         if self.wide==wide and all(c.winfo_manager() for c in self.cards):return
         self.wide=wide
         for i,card in enumerate(self.cards):
